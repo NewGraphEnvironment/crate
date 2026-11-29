@@ -1093,10 +1093,27 @@ grades:
       - x
       - 'y'
 upstream_variants:
+  - id: rfp-build-2026-11-b
+    description: 'The form as rfp builds it since this schema gave `method_for_wetted_width`
+      its thirteen values (149 columns; #83). It is the `rfp-build-2026-11-a` build
+      with `method_for_wetted_width` TEXT rather than REAL.'
+    fingerprint: 149-485780be6817ad65
+    normalize_fn: reader-supplied
+    first_seen: 2026-11
+  - id: rfp-build-2026-11-a
+    description: 'The form rfp built once it read its column types from this schema
+      (149 columns; rfp 0.96.0 to 0.100.0). It is the `rfp-build-2026-08` build with
+      the seven `method_for_*` and `utm_method` columns TEXT rather than REAL; `method_for_wetted_width`
+      is still REAL. Projects created or rebuilt from those releases carry it.'
+    fingerprint: 149-50c3927bf381b51e
+    normalize_fn: reader-supplied
+    first_seen: 2026-11
   - id: rfp-build-2026-08
-    description: The form as rfp builds it (149 columns; the GeoPackage at rfp@a901caa,
-      last changed 2026-08). Every 2026 capture of this form measured in the four
-      fish passage projects on 2026-10-30 carried this column set.
+    description: The form as rfp built it before it read its column types from this
+      schema (149 columns; the GeoPackage at rfp@a901caa, last changed 2026-08), with
+      the seven `method_for_*` and `utm_method` columns and `method_for_wetted_width`
+      REAL. Every 2026 capture of this form measured in the four fish passage projects
+      on 2026-10-30 carried this column set.
     fingerprint: 149-b3acf42ecd519d9a
     normalize_fn: reader-supplied
     first_seen: 2026-08
