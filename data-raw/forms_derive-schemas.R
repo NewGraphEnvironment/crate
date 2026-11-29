@@ -82,8 +82,10 @@ if (!isTRUE(l10n_info()[["UTF-8"]])) {
 rfp_sha <- "a901caaab7b27670ea33a64228e7904c045e995e"
 rfp_repo <- "NewGraphEnvironment/rfp"
 
-forms <- c("pscis", "fiss_site", "monitoring_fish_passage", "monitoring_general",
-           "monitoring")
+# `pscis` and `fiss_site` are not derived any more: their YAML is the source
+# (#83, the first half of #79's item 2), and a re-run here would overwrite it
+# with the meaning rfp held at `rfp_sha`.
+forms <- c("monitoring_fish_passage", "monitoring_general", "monitoring")
 
 unit_tokens <- c("m", "cm", "mm", "km", "%", "m/m", "s", "epoch s")
 # Name patterns, tried in order. `_m_s_cm` comes first because it is

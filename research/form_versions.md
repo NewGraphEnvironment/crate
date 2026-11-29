@@ -97,10 +97,14 @@ From the repository root, in a UTF-8 locale, with sync-service credentials in th
 ```sh
 Rscript data-raw/forms_read-history.R read    # resumable; caches outside the repository
 Rscript data-raw/forms_read-history.R write   # fixtures + data-raw/forms_variants-measured.csv
-Rscript data-raw/forms_derive-schemas.R       # the five YAMLs
+Rscript data-raw/forms_derive-schemas.R       # the three YAMLs still derived
 ```
 
 `write` refuses while any read failed, and stops if a geodiff version's record count disagrees
 with its diff. The derive stops on a shared column typed differently from the build's that is
 not decided in its `shared_type`. The cache keeps the per-project detail (`shapes.csv`,
 `seasons.csv`), which names projects and so stays out of the repository.
+
+Since #83 the derive leaves out `form_pscis` and `form_fiss_site`: their YAML is the source,
+edited by hand. A capture version measured for either is added to its `upstream_variants` by
+hand from `forms_variants-measured.csv`, with its fixture.
