@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.23.0 (2026-11-30)
 
 - `nge/form_fiss_site`: `method_for_wetted_width` is a `string` with the
   thirteen methods `method_for_channel_width` carries, as the provincial
