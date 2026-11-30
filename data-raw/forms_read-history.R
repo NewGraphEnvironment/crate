@@ -39,7 +39,9 @@
 #   data-raw/forms_variants-measured.csv                  one row per variant
 # and, into the cache, the measurement behind them (shapes.csv, seasons.csv,
 # stems.txt). forms_derive-schemas.R reads the two committed files to register
-# the variants.
+# the variants of the forms it still derives; for `form_pscis` and
+# `form_fiss_site`, whose YAML is the source (#83), a measured variant is added
+# to the schema by hand.
 #
 # ---------------------------------------------------------------------------
 # Rules
@@ -62,9 +64,9 @@
 # - A column set must share at least half its columns with the form's build or
 #   with a version already accepted, best of them, or it is not that form
 #   whatever the file is called. Rejects are reported for review, not listed.
-# - The build's fingerprint (first in each form's list) keeps its entry; it is
-#   counted here, not added again. Every other variant is this script's
-#   output, measured afresh on each run.
+# - The builds' fingerprints (the variants named `rfp-build-*`, listed first)
+#   keep their entries; they are counted here, not added again. Every other
+#   variant is this script's output, measured afresh on each run.
 # - A new variant is named for the month it first gained records,
 #   `capture-YYYY-MM`, with `-a`, `-b` where two share a month, in fingerprint
 #   order, the letters continuing past any already listed. An id a schema
