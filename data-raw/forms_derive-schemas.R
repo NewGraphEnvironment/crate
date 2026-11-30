@@ -1,8 +1,10 @@
 # data-raw/forms_derive-schemas.R
 #
-# Derives the five fish passage form schemas (inst/extdata/schemas/nge/form_*.yaml)
-# from the field definitions rfp builds those forms from, so what a column means
-# is taken from where it is already written rather than restated beside it (#13).
+# Derives the three monitoring form schemas (inst/extdata/schemas/nge/form_monitoring*.yaml)
+# from the form builder's field definitions, so what a column means is taken
+# from where it is already written rather than restated beside it (#13).
+# `form_pscis` and `form_fiss_site` were first derived here too; their YAML is
+# now the source (#83), and this script no longer writes them.
 #
 # Usage (from repo root):
 #   Rscript data-raw/forms_derive-schemas.R
@@ -16,10 +18,11 @@
 # Each rfp CSV row mixes two kinds of fact. What the column means -- its name,
 # type, units, allowed values, range and help -- comes here. How the form shows
 # it -- widget, tab, order, label, default and constraint expressions -- stays
-# with the form builder. Once rfp reads meaning from crate (an open rfp issue), its CSVs
-# stop carrying the meaning columns, this script has nothing to read, and the
-# YAML written here is the source of truth. Until then, re-running it at a newer
-# rfp_sha is how a form change reaches crate.
+# with the form builder. Once the builder reads a form's meaning from crate, its
+# CSVs stop carrying the meaning columns for that form, and the YAML written here
+# is the source of truth: so for `form_pscis` and `form_fiss_site` (#83). For the
+# monitoring forms, re-running it at a newer rfp_sha is still how a form change
+# reaches crate.
 #
 # Re-running at the same rfp_sha rewrites every file byte-identically.
 #
@@ -82,8 +85,10 @@ if (!isTRUE(l10n_info()[["UTF-8"]])) {
 rfp_sha <- "a901caaab7b27670ea33a64228e7904c045e995e"
 rfp_repo <- "NewGraphEnvironment/rfp"
 
-forms <- c("pscis", "fiss_site", "monitoring_fish_passage", "monitoring_general",
-           "monitoring")
+# `pscis` and `fiss_site` are not derived any more: their YAML is the source
+# (#83, the first half of #79's item 2), and a re-run here would overwrite it
+# with the meaning the form builder's CSVs held at `rfp_sha`.
+forms <- c("monitoring_fish_passage", "monitoring_general", "monitoring")
 
 unit_tokens <- c("m", "cm", "mm", "km", "%", "m/m", "s", "epoch s")
 # Name patterns, tried in order. `_m_s_cm` comes first because it is
