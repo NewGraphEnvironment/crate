@@ -6,7 +6,7 @@ file: form_fiss_site
 description: |-
   What each column of the `form_fiss_site` field form means. One row per record: the `nge/form_capture` envelope, the record's position, then the form's own 149 columns as rfp builds it.
 
-  Derived by `data-raw/forms_derive-schemas.R` from the field definitions rfp builds the form from, so the meaning is taken from where it is written rather than restated. How the form shows a column is rfp's, not this schema's.
+  This file is the source. It was first derived by `data-raw/forms_derive-schemas.R` from the form builder's field definitions, and the builder now reads each column's meaning from here (#83). How the form shows a column is the builder's, not this schema's.
 
   Every form column is optional, so a record from an earlier vintage that lacks one still conforms. A null then means one of two things, and `schema_version` says which: the observer left it blank, or the form did not have that column yet. `crt_schema_variant()` names the version a record's `schema_version` belongs to. Whether a record can answer a given question is a grade (`crt_schema_grade()`), not a property of the schema.
 
