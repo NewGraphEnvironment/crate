@@ -494,10 +494,13 @@ write_variants <- function() {
   report <- list()
   for (form in forms) {
     schema <- crt_schema_get("nge", paste0("form_", form))
-    build <- names(fixture_decl(form, schema$upstream_variants[[1]]$id))
-    # The build, first in every form's list; the rest are this script's own
-    # output, so a re-run measures them again rather than keeping them.
-    listed <- schema$upstream_variants[[1]]$fingerprint
+    # The form builder's builds, the variants named `rfp-build-*` (listed first);
+    # the rest are this script's own output, so a re-run measures them again
+    # rather than keeping them.
+    builds <- Filter(function(v) startsWith(v$id, "rfp-build-"), schema$upstream_variants)
+    if (!length(builds)) stop("form_", form, " lists no rfp-build-* variant", call. = FALSE)
+    build_cols <- lapply(builds, function(b) names(fixture_decl(form, b$id)))
+    listed <- vapply(builds, `[[`, "", "fingerprint")
     v <- vt[vt$form == form, ]
     rows <- lapply(unique(v$fingerprint), function(fp) {
       w <- v[v$fingerprint == fp, ]
@@ -520,7 +523,7 @@ write_variants <- function() {
     if (is.null(r)) next
     # Overlap: share of a shape's columns found in the build or in a version
     # already accepted, best of them, accepting until nothing changes.
-    refs <- list(build)
+    refs <- build_cols
     r$overlap <- NA_real_
     r$accepted <- FALSE
     repeat {
@@ -567,7 +570,8 @@ write_variants <- function() {
   # admits stops the run rather than vanish.
   key <- function(f, fp) paste(f, fp)
   published <- do.call(rbind, lapply(forms, function(form) {
-    vs <- crt_schema_get("nge", paste0("form_", form))$upstream_variants[-1]
+    vs <- Filter(function(v) !startsWith(v$id, "rfp-build-"),
+                 crt_schema_get("nge", paste0("form_", form))$upstream_variants)
     if (!length(vs)) return(NULL)
     data.frame(form = form, fingerprint = vapply(vs, `[[`, "", "fingerprint"),
                id = vapply(vs, `[[`, "", "id"), stringsAsFactors = FALSE)
@@ -605,7 +609,7 @@ write_variants <- function() {
     }
   }
 
-  # The builds stay as the form builder's derive writes them; the measured table holds the rest.
+  # The builds stay as the schemas list them; the measured table holds the rest.
   out <- keep[!keep$listed, ]
   for (i in seq_len(nrow(out))) {
     decl <- decl_of[[out$fingerprint[i]]]
