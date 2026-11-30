@@ -84,7 +84,7 @@ rfp_repo <- "NewGraphEnvironment/rfp"
 
 # `pscis` and `fiss_site` are not derived any more: their YAML is the source
 # (#83, the first half of #79's item 2), and a re-run here would overwrite it
-# with the meaning rfp held at `rfp_sha`.
+# with the meaning the form builder's CSVs held at `rfp_sha`.
 forms <- c("monitoring_fish_passage", "monitoring_general", "monitoring")
 
 unit_tokens <- c("m", "cm", "mm", "km", "%", "m/m", "s", "epoch s")
