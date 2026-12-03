@@ -1,0 +1,122 @@
+file: catchment/fwa/v1/segment_traits
+description: >
+  Eight catchment traits for each BC Freshwater Atlas (FWA) stream segment,
+  with the point a prediction is made at, published by wet
+  (NewGraphEnvironment/wet#249) as Hive-partitioned parquet at
+  s3://fresh-bc/catchment/fwa/v1/segment_traits/. The traits are the ones
+  wet's whole-station temperature baseline reads at its stations, computed by
+  the same recipe, so a model fitted at stations can be run at any segment.
+  The file_name is the dataset ID; the S3 prefix derives from it.
+
+  One row per segment of whse_basemapping.fwa_stream_networks_sp, every
+  segment listed, including those with no traits. Each part file holds one
+  FWA watershed group (part-<GROUP>.parquet). The Hive keys `scenario`,
+  `forcing` and `source` are in the path
+  (scenario=historical/forcing=ERA5-Land/source=wet_upstream), as in the
+  discharge and air temperature datasets; `forcing` names what the snow
+  normals were made from.
+
+  A segment's traits are those of the fundamental watershed polygon
+  whse_basemapping.fwa_streams_watersheds_lut gives it, over everything upstream of
+  that polygon's outlet (fwapg's FWA_Upstream), so segments that share a
+  polygon share their traits. The five averaged traits are area-weighted
+  means over the part of the upstream area on the trait grids (1981-2010
+  normals on a 30-arcsecond grid); log_area, glacier and lake_cover are over
+  the whole upstream area.
+
+  This dataset has no time step: its unit_timebase name says the feature a
+  row describes and what it holds. The reasons are in
+  decisions/nge/20261203_catchment_traits_fwa.md.
+
+canonical:
+  shape: long
+  cols:
+    - name: linear_feature_id
+      type: integer
+      required: true
+      notes: FWA stream segment (key).
+    - name: watershed_group_code
+      type: string
+      required: true
+      notes: The segment's FWA watershed group, four letters (e.g. BULK).
+    - name: watershed_feature_id
+      type: integer
+      required: true
+      notes: >
+        The fundamental watershed polygon the traits are read at, the one
+        fwa_streams_watersheds_lut gives the segment. NA where trait_status is
+        no_watershed.
+    - name: trait_status
+      type: string
+      required: true
+      notes: >
+        The first of these the segment meets. no_watershed: it has no row in
+        fwa_streams_watersheds_lut, so no polygon and every trait, bc_fraction
+        and coverage NA. other_line: the polygon is another line's (the
+        segment's blue line is not its watershed key, or its watershed code is
+        not the polygon's: side channels, and connectors sitting in another
+        stream's polygon); the polygon's traits are given. partial: under 95 %
+        of the upstream area is inside BC (bc_fraction) or on the trait grids
+        (coverage); each trait as computed. no_value: a trait is not finite;
+        each trait as computed. own: the segment reads its own polygon, whole,
+        and every trait is finite.
+    - name: point_x
+      type: double
+      required: true
+      notes: Longitude of the segment's midpoint along its line (half its length in BC Albers), decimal degrees (WGS 84).
+    - name: point_y
+      type: double
+      required: true
+      notes: Latitude of the segment's midpoint, decimal degrees (WGS 84).
+    - name: elev
+      type: double
+      required: true
+      notes: Mean elevation upstream, m (Copernicus GLO-90 DEM).
+    - name: e_km
+      type: double
+      required: true
+      notes: Mean easting upstream, km, BC Albers (EPSG:3005), of the grid cells' centres.
+    - name: n_km
+      type: double
+      required: true
+      notes: Mean northing upstream, km, BC Albers (EPSG:3005), of the grid cells' centres.
+    - name: snowmelt_doy_50
+      type: double
+      required: true
+      notes: >
+        Mean upstream of the calendar day of the year by which half the year's
+        snowmelt has happened, 1981-2010 normal from ERA5-Land.
+    - name: swe_max
+      type: double
+      required: true
+      notes: >
+        Mean upstream of the year's peak snow water equivalent, mm, 1981-2010
+        normal from ERA5-Land, each cell capped at 3,000 mm.
+    - name: log_area
+      type: double
+      required: true
+      notes: log10 of the upstream area, km2, accumulated over the FWA fundamental watershed polygons.
+    - name: glacier
+      type: double
+      required: true
+      notes: >
+        FWA glacier area upstream as a share of the upstream area, published
+        as computed and not clamped to 1.
+    - name: lake_cover
+      type: double
+      required: true
+      notes: >
+        FWA lake and manmade waterbody (reservoir) area upstream as a share of
+        the upstream area, as glacier.
+    - name: bc_fraction
+      type: double
+      required: true
+      notes: Share of the upstream area inside BC.
+    - name: coverage
+      type: double
+      required: true
+      notes: Share of the upstream area on the trait grids; the five means are over this part.
+
+decisions:
+  - decisions/nge/20261012_dataset_id_keys.md
+  - decisions/nge/20261203_catchment_traits_fwa.md
