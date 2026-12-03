@@ -1,5 +1,20 @@
 # Changelog
 
+## crate (development version)
+
+- A `schema_only` entry for the per-segment catchment traits wet
+  publishes (NewGraphEnvironment/wet#249):
+  `nge/catchment/fwa/v1/segment_traits`, one row per Freshwater Atlas
+  segment with the eight traits wet’s whole-station temperature baseline
+  reads at its stations (upstream means of elevation, easting, northing,
+  the 50 % snowmelt day and peak snow water equivalent; log upstream
+  area; glacier and lake cover), the fundamental watershed they are read
+  at, a `trait_status` saying whether they are the segment’s own, and
+  the segment’s midpoint. What it bends in the dataset-ID rule, a
+  dataset with no time step, is in
+  `decisions/nge/20261203_catchment_traits_fwa.md`
+  ([\#85](https://github.com/NewGraphEnvironment/crate/issues/85)).
+
 ## crate 0.23.0 (2026-11-30)
 
 - `nge/form_fiss_site`: `method_for_wetted_width` is a `string` with the
