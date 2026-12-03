@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.24.0 (2026-12-03)
 
 - A `schema_only` entry for the per-segment catchment traits wet
   publishes (NewGraphEnvironment/wet#249):
