@@ -21,8 +21,9 @@ predicts, and a network model needs one prediction point per segment.
 
 ## What this bends, and why
 
-- **A dataset with no time step.** The traits are 1981-2010 normals and
-  accumulated areas, one value per segment. The name keeps the
+- **A dataset with no time step.** The traits are upstream means of the
+  DEM, of position and of 1981-2010 snow normals, and accumulated areas: one
+  value per segment. The name keeps the
   `<unit>_<timebase>` shape, the second word naming what a row holds, as
   `air_temperature/fwa/v1/segment_cell` does (`20261127_air_temperature_fwa.md`).
 - **`catchment` as the variable.** The tree holds several variables (elevation,
@@ -31,7 +32,8 @@ predicts, and a network model needs one prediction point per segment.
   receipt; a variable each would need eight trees rebuilt in step.
 - **`forcing=ERA5-Land`.** Two of the eight are means of ERA5-Land snow
   normals, so the key names that product, as the discharge datasets' balance
-  names `climr`. The other six come from the DEM and the Freshwater Atlas.
+  names `climr`. The other six come from the DEM, the 30-arcsecond grid's
+  cell centres and the Freshwater Atlas.
 - **`source=wet_upstream`.** The producing step, wet's upstream accumulation,
   in the `<word>_<word>` form wet's part parser accepts.
 

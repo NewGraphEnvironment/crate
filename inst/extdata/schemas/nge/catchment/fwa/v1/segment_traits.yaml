@@ -20,9 +20,13 @@ description: >
   whse_basemapping.fwa_streams_watersheds_lut gives it, over everything upstream of
   that polygon's outlet (fwapg's FWA_Upstream), so segments that share a
   polygon share their traits. The five averaged traits are area-weighted
-  means over the part of the upstream area on the trait grids (1981-2010
-  normals on a 30-arcsecond grid); log_area, glacier and lake_cover are over
-  the whole upstream area.
+  means on one 30-arcsecond grid (the DEM, the cells' BC Albers coordinates
+  and the 1981-2010 ERA5-Land snow normals) over the part of the upstream area
+  on wet's water balance analysis mask: cells where every one of the balance's
+  layers has a value, the BC hydrologic zones among them, so the mask stops at
+  the BC border. Snow normals are filled onto the mask from neighbouring cells
+  where ERA5-Land has none (the coast). log_area, glacier and lake_cover are
+  over the whole upstream area.
 
   This dataset has no time step: its unit_timebase name says the feature a
   row describes and what it holds. The reasons are in
@@ -56,10 +60,12 @@ canonical:
         segment's blue line is not its watershed key, or its watershed code is
         not the polygon's: side channels, and connectors sitting in another
         stream's polygon); the polygon's traits are given. partial: under 95 %
-        of the upstream area is inside BC (bc_fraction) or on the trait grids
-        (coverage); each trait as computed. no_value: a trait is not finite;
-        each trait as computed. own: the segment reads its own polygon, whole,
-        and every trait is finite.
+        of the upstream area is inside BC (bc_fraction) or on the analysis
+        mask (coverage); each trait as computed, the five means NA where
+        coverage is 0. no_value: a trait is not finite; each trait as
+        computed. own: the segment reads its own polygon, at least 95 % of the
+        upstream area is inside BC and on the mask, and every trait is
+        finite.
     - name: point_x
       type: double
       required: true
@@ -91,7 +97,9 @@ canonical:
       required: true
       notes: >
         Mean upstream of the year's peak snow water equivalent, mm, 1981-2010
-        normal from ERA5-Land, each cell capped at 3,000 mm.
+        normal from ERA5-Land, each ERA5-Land cell's 30-year mean capped at
+        3,000 mm (the perennial snow of glacier cells) before it is resampled
+        bilinearly to the 30-arcsecond grid.
     - name: log_area
       type: double
       required: true
@@ -115,7 +123,11 @@ canonical:
     - name: coverage
       type: double
       required: true
-      notes: Share of the upstream area on the trait grids; the five means are over this part.
+      notes: >
+        Share of the upstream area on the water balance analysis mask (cells
+        where every one of its layers has a value, the BC hydrologic zones
+        among them, so it stops at the BC border); the five means are over
+        this part.
 
 decisions:
   - decisions/nge/20261012_dataset_id_keys.md

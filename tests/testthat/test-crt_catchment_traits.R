@@ -27,4 +27,6 @@ test_that("the Hive keys are not declared as columns", {
   entry <- crate:::crt_registry_entry("nge", "catchment/fwa/v1/segment_traits")
   cols <- vapply(crt_schema_read(entry$schema_yaml)$canonical$cols, `[[`, character(1), "name")
   expect_length(intersect(cols, c("scenario", "forcing", "source")), 0L)
+  # the registry row names every column, in the schema's order
+  expect_identical(strsplit(entry$canonical_cols, ",")[[1]], cols)
 })
