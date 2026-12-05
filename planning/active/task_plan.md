@@ -75,12 +75,12 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 4: Run it
 
-- [ ] Only after Phase 2's counts are in: `read`, timed with `date -u`: 0 failures, every changeset in mm's shape. Record how many form-file versions were created after 2026-11-16
-- [ ] `write`:
+- [x] Only after Phase 2's counts are in: `read`, timed with `date -u`: 0 failures, every changeset in mm's shape. Record how many form-file versions were created after 2026-11-16
+- [x] `write`:
   - the fixtures and `forms_variants-measured.csv` are unchanged from the committed copies, or each difference is traced to a version created after 2026-11-16 (named by count and month, never by project)
   - the geodiff line: 0 disagree, and the checked and rebuilt counts grown from 361 and 274 by no more than the number of new form-file versions
   - the new `versions.rds`, restricted to the baseline's `(project, path, version, table)` keys, matches the backed-up baseline on `client`, `diff_ok`, `grew` and `new_records` (plan review, Acceptance 1)
-- [ ] `grep -c` that the script has no `<prefix>_mergin_` call of the form-tooling package and no `:::`
+- [x] `grep -c` that the script has no `<prefix>_mergin_` call of the form-tooling package and no `:::`
 
 ## Phase 5: Research note
 
@@ -94,7 +94,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Validation
 
-- [ ] Phase 1's baseline and Phase 4's `write` give the same committed outputs (or every difference is traced)
+- [x] Phase 1's baseline and Phase 4's `write` give the same committed outputs (or every difference is traced)
 - [ ] `/code-check branch` clean
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` (no `Bump:`, no release)
