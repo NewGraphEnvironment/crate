@@ -53,13 +53,13 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 2: Check mm against the cached history (the issue's check)
 
-- [ ] Scratch script, for each of the 357 form-file versions in `walk.rds`: compare `mm::mm_changeset()` with the cached raw record. Count matches for:
+- [x] Scratch script, for each of the 357 form-file versions in `walk.rds`: compare `mm::mm_changeset()` with the cached raw record. Count matches for:
   - the client string
   - the record's time
   - each form path's geodiff flag
   - each form path's per-table summary
-- [ ] Fetch each of the 274 rebuilt checksums again with `mm::mm_file_get(version =)` into a temp dir, and compare its sha1 with the cached file's
-- [ ] Record the counts in `findings.md`. Any mismatch stops the build: it goes to the owner with the cases (counts only, no project names)
+- [x] Fetch each of the 274 rebuilt checksums again with `mm::mm_file_get(version =)` into a temp dir, and compare its sha1 with the cached file's
+- [x] Record the counts in `findings.md`. Any mismatch stops the build: it goes to the owner with the cases (counts only, no project names)
 
 ## Phase 3: Rewrite the script to read through mm
 

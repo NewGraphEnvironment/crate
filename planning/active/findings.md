@@ -38,3 +38,10 @@ Each exported call keeps its arguments; only the name changes (`<prefix>_mergin_
 ## Lint (Phase 3)
 
 `lintr::lint()` with the repo's `.lintr`: 12 lints on main's copy and 6 on the rewrite, none new by linter and source line.
+
+## mm against the cached history (Phase 2, 2026-12-05)
+
+Produced by the session-scratchpad script `compare_mm.R` (not committed: it reads project names). It reads the backed-up `walk.rds` and `raw/`, so nothing in the cache it compares against had been rewritten.
+
+- **Version records** (17:49 to 18:08 UTC, 19 min): `mm::mm_changeset()` against the cached raw record for the 357 form-file versions. 357 read. The client string matches on 357, and the record's time on 357. Over the 595 form paths in them, the geodiff flag matches on 595 and the per-table summary (table, insert, update, delete) on 595; 361 of those paths carry a summary. Both reads come from the same server field through the same helper call, so the time count can catch only a parse difference. The record-against-history check on all versions is Phase 4's `read`.
+- **Rebuilt files** (17:49 to 18:46 UTC, 57 min): each of the 274 checksums in `rebuilt.txt` fetched again with `mm::mm_file_get(version =)` at the version the old run fetched it. 274 fetched, none refused by mm's rebuilt-file check, and 274 byte-identical (sha1) to the cached file. So the server rebuilds these files the same way each time, and the `file_meta()` fallback was not needed.
