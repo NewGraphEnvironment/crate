@@ -206,7 +206,11 @@ test_that("an input the mapping cannot place is refused with its code", {
     "HTTPS://example.org/a.jpg",
     "https://",
     "https://user:secret@example.org/a.jpg",
-    "s3://key@bucket/a.tif"
+    "s3://key@bucket/a.tif",
+    "https://token@example.org/a.jpg",
+    "https:///Users/someone/a.jpg",
+    "https://?x",
+    "s3:///key"
   )
   for (bad in not_urls) {
     x <- r
@@ -218,7 +222,10 @@ test_that("an input the mapping cannot place is refused with its code", {
     "s3://bucket/key/a.tif",
     "https://example.org/\u00e9.jpg",
     "https://example.org/a@2x.jpg",
-    "https://example.org/a.jpg?q=a@b"
+    "https://example.org/a.jpg?q=a@b",
+    "https://example.org/a.jpg#a@b",
+    "https://example.org:8443/a.jpg",
+    "https://example.org"
   )
   for (ok in urls) {
     x <- r

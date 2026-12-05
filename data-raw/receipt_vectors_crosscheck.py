@@ -93,9 +93,7 @@ RECEIPT_EXT = "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/s
 # fullmatch, never match: `$` also matches before a trailing newline
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # http, https or s3, then no ASCII space or control character, checked with fullmatch
-URL = re.compile(r"(https?|s3)://[^\x00-\x20\x7f]+")
-# credentials before the host: an @ in the authority, which ends at the first / ? or #
-USERINFO = re.compile(r"[a-z0-9]+://[^/?#]*@")
+URL = re.compile(r"(https?|s3)://[^/?#@\x00-\x20\x7f]+([/?#][^\x00-\x20\x7f]*)?")
 UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z")
 
 
@@ -219,7 +217,7 @@ def stac_fields(receipt, assets, receipt_asset, receipt_sha256, links=False):
                 continue
             if not (isinstance(href, str) and href):
                 raise Refused("input_href_not_string")
-            if not URL.fullmatch(href) or USERINFO.match(href):
+            if not URL.fullmatch(href):
                 raise Refused("input_href_not_url")
             if inputs is None:
                 inputs = block(recipe, "inputs")

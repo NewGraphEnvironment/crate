@@ -23282,6 +23282,264 @@
     "error": "input_href_not_url"
   },
   {
+    "name": "context.inputs[thumbnail].href a token before the host",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://token@example.org/a.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href credentials before an s3 bucket",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "s3://key@bucket/a.tif",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
     "name": "context.inputs[thumbnail].href an @ in the path",
     "receipt": {
       "context": {
@@ -23422,6 +23680,1396 @@
         {
           "rel": "via",
           "href": "https://example.org/thumbs/a@2x.jpg",
+          "title": "thumbnail",
+          "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "file:size": 51234
+        }
+      ]
+    },
+    "error": null
+  },
+  {
+    "name": "context.inputs[thumbnail].href an @ in the query",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org/a.jpg?u=a@b",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": {
+      "stac_extensions": ["https://stac-extensions.github.io/file/v2.1.0/schema.json", "https://stac-extensions.github.io/processing/v1.2.0/schema.json", "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"],
+      "properties": {
+        "receipt:recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "processing:datetime": "2026-11-04T18:22:05Z",
+        "processing:software": {
+          "knowledge": "0.14.0",
+          "link": "0.31.2"
+        }
+      },
+      "assets": {},
+      "links": [
+        {
+          "rel": "via",
+          "href": "https://example.org/a.jpg?u=a@b",
+          "title": "thumbnail",
+          "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "file:size": 51234
+        }
+      ]
+    },
+    "error": null
+  },
+  {
+    "name": "context.inputs[thumbnail].href an @ in the fragment",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org/a.jpg#a@b",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": {
+      "stac_extensions": ["https://stac-extensions.github.io/file/v2.1.0/schema.json", "https://stac-extensions.github.io/processing/v1.2.0/schema.json", "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"],
+      "properties": {
+        "receipt:recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "processing:datetime": "2026-11-04T18:22:05Z",
+        "processing:software": {
+          "knowledge": "0.14.0",
+          "link": "0.31.2"
+        }
+      },
+      "assets": {},
+      "links": [
+        {
+          "rel": "via",
+          "href": "https://example.org/a.jpg#a@b",
+          "title": "thumbnail",
+          "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "file:size": 51234
+        }
+      ]
+    },
+    "error": null
+  },
+  {
+    "name": "context.inputs[thumbnail].href an empty host",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https:///Users/someone/a.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href an empty host before a query",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://?x",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href an s3 URL with no bucket",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "s3:///key",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href a port",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org:8443/a.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": {
+      "stac_extensions": ["https://stac-extensions.github.io/file/v2.1.0/schema.json", "https://stac-extensions.github.io/processing/v1.2.0/schema.json", "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"],
+      "properties": {
+        "receipt:recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "processing:datetime": "2026-11-04T18:22:05Z",
+        "processing:software": {
+          "knowledge": "0.14.0",
+          "link": "0.31.2"
+        }
+      },
+      "assets": {},
+      "links": [
+        {
+          "rel": "via",
+          "href": "https://example.org:8443/a.jpg",
+          "title": "thumbnail",
+          "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "file:size": 51234
+        }
+      ]
+    },
+    "error": null
+  },
+  {
+    "name": "context.inputs[thumbnail].href a host alone",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": {
+      "stac_extensions": ["https://stac-extensions.github.io/file/v2.1.0/schema.json", "https://stac-extensions.github.io/processing/v1.2.0/schema.json", "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"],
+      "properties": {
+        "receipt:recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "processing:datetime": "2026-11-04T18:22:05Z",
+        "processing:software": {
+          "knowledge": "0.14.0",
+          "link": "0.31.2"
+        }
+      },
+      "assets": {},
+      "links": [
+        {
+          "rel": "via",
+          "href": "https://example.org",
+          "title": "thumbnail",
+          "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "file:size": 51234
+        }
+      ]
+    },
+    "error": null
+  },
+  {
+    "name": "context.inputs[thumbnail].href a tab",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org/a\tb.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href a DEL",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org/ab.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": null,
+    "error": "input_href_not_url"
+  },
+  {
+    "name": "context.inputs[thumbnail].href a non-ASCII path",
+    "receipt": {
+      "context": {
+        "inputs": {
+          "thumbnail": {
+            "href": "https://example.org/é.jpg",
+            "bytes": 51234
+          }
+        },
+        "lockfile_sha256": null,
+        "run": {
+          "link_run_id": "20261104T181900Z-bulk"
+        },
+        "session": null,
+        "time": "2026-11-04T18:22:05Z",
+        "toolchain": {
+          "R": "4.5.2"
+        }
+      },
+      "output": {
+        "name": "link_evidence",
+        "receipt_version": "1.0.0",
+        "schema": null,
+        "scope": "BULK"
+      },
+      "recipe": {
+        "code": {
+          "knowledge": {
+            "commit": "3f1c2a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39",
+            "dirty": false,
+            "version": "0.14.0"
+          },
+          "link": {
+            "commit": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+            "dirty": false,
+            "version": "0.31.2"
+          }
+        },
+        "config": {
+          "files": {
+            "settings.csv": "8651eb611123f94b84ad5b969c8814721a006df8859beada54a99b534e39fdf2"
+          },
+          "settings": {
+            "species": [
+              "CO",
+              "CH",
+              "ST"
+            ],
+            "watershed_group": "BULK"
+          }
+        },
+        "inputs": {
+          "flow": {
+            "recipe_id": "0d6f1c9a8e7b5d4c3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b"
+          },
+          "fwa_stream_networks": {
+            "version_id": "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"
+          },
+          "thumbnail": {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        "recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "seed": null
+      },
+      "result": {
+        "fingerprint": {
+          "access_check": {
+            "rows": 4,
+            "sha256": "ac3a4b6d2811f6eb530a3d2a70a6cdfe226b652d33d2f20f9744560cb67c31d9"
+          },
+          "visits_link": {
+            "rows": 4,
+            "sha256": "3eaeffc2123edd359b987a312d97a24548657b9fa60c3e391a8ff0a9657a3427"
+          },
+          "visits_species": {
+            "rows": 5,
+            "sha256": "5004a660fa2cea88322b92623dffbf83456395693536c095914430b7df53c840"
+          },
+          "walks": {
+            "rows": 3,
+            "sha256": "9ac5394f5ec3b05e6f6ee55f72c129a4a4e2d6d42788eb0592e2f99d5165a3a9"
+          }
+        },
+        "parts": {
+          "access_check.csv": {
+            "bytes": 124,
+            "sha256": "04994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2",
+            "table": "access_check"
+          },
+          "visits_link.csv": {
+            "bytes": 57,
+            "sha256": "813a829f3e82c4724dd0ff48927234fd2e3437570a272cfc842d2ac46ee2d53e",
+            "table": "visits_link"
+          },
+          "visits_species.csv": {
+            "bytes": 100,
+            "sha256": "2dc87bec72be15a4323b92647532862797b290cc9ba45df61adfc1e7044228a9",
+            "table": "visits_species"
+          },
+          "walks.csv": {
+            "bytes": 46,
+            "sha256": "c9b13fc40825f9c33eddfa27fdfb2f10348f771bca3c5ab77ce173b7c56c5f5f",
+            "table": "walks"
+          }
+        },
+        "summary": {
+          "km_total": 47.3767792597,
+          "rows": 4
+        },
+        "tolerance": {
+          "summary": {
+            "km_total": 1e-06
+          },
+          "tables": {
+            "access_check": {
+              "km": 1e-09
+            }
+          }
+        }
+      }
+    },
+    "assets": {},
+    "receipt_asset": null,
+    "receipt_sha256": null,
+    "expected": {
+      "stac_extensions": ["https://stac-extensions.github.io/file/v2.1.0/schema.json", "https://stac-extensions.github.io/processing/v1.2.0/schema.json", "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"],
+      "properties": {
+        "receipt:recipe_id": "eeb3004ca2e2edb3fc77955e8d4ba4b281a7fee543404ea5e719380664ff45f5",
+        "processing:datetime": "2026-11-04T18:22:05Z",
+        "processing:software": {
+          "knowledge": "0.14.0",
+          "link": "0.31.2"
+        }
+      },
+      "assets": {},
+      "links": [
+        {
+          "rel": "via",
+          "href": "https://example.org/é.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "file:size": 51234

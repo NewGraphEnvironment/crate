@@ -44,7 +44,7 @@ error}`.
 | `part_sha256_not_sha256` | that part's `sha256` not exactly 64 lower-case hex digits |
 | `bytes_not_whole` | that part's `bytes` not a whole number of at least 0 |
 | `input_href_not_string` | a `context.inputs` entry's `href` present and not null, and not a non-empty string |
-| `input_href_not_url` | that `href` not a URL a reader can fetch: it must start `http://`, `https://` or `s3://`, in lower case, and go on with one or more characters, none an ASCII space or control character (U+0001 to U+0020, U+007F), to the end of the string, and with no `@` between `://` and the first `/`, `?` or `#`, so no credentials. So a relative path, a local path, a `file:` URI, a trailing newline and `user:password@` are refused |
+| `input_href_not_url` | that `href` not a URL a reader can fetch: it must start `http://`, `https://` or `s3://`, in lower case; then a host (the authority, up to the first `/`, `?` or `#`) that is not empty and holds no `@`, so no credentials; then, optionally, a path, query or fragment; with no ASCII space or control character (U+0001 to U+0020, U+007F) anywhere, to the end of the string. So a relative path, a local path, a `file:` URI, an empty host (`https:///Users/...`), a trailing newline and `user:password@` or `token@` are refused |
 | `input_not_in_recipe` | a `context.inputs` entry with an `href` whose name `recipe.inputs` lacks, the empty name included: a link names an input of the recipe |
 | `input_sha256_not_sha256` | a linked input's `recipe.inputs.<name>.sha256`, present, not exactly 64 lower-case hex digits |
 | `input_bytes_not_whole` | a linked input's `context.inputs.<name>.bytes`, present and not null, not a whole number of at least 0 |
@@ -74,7 +74,10 @@ objects or refused; that entry's `sha256` when the key is present, where `null` 
 other value that is not a SHA-256, since it is identity (a `null` `href` or `bytes` is read as
 absent); and `bytes`. The `sha256` names exactly the bytes the `href` serves. The URL is context,
 never identity: a writer that must not publish an input's location leaves its `href` out. The
-`href` is published verbatim, so it must be the input's public, unsigned URL: a signed query (a
+`sha256` of an input with an `href` hashes exactly the bytes the `href` serves, so an input whose
+`sha256` is a digest of its content rather than its file bytes (as the `inputs.{input}.hash` row
+above maps an older record's) records no `href`. The `href` is published verbatim, so it must be
+the input's public, unsigned URL: a signed query (a
 pre-signed S3 or SAS URL) cannot be told by its shape from any other, and is not refused.
 
 **Which cases.** A few cases show the mapping's rules on the worked case. The rest are generated:

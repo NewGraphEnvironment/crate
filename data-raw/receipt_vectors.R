@@ -505,7 +505,15 @@ states <- list(
               `upper-case scheme` = "HTTPS://example.org/a.jpg",
               `no host or path` = "https://", `an s3 URL` = "s3://bucket/thumbs/bc_1234_567.jpg",
               `credentials before the host` = "https://user:secret@example.org/a.jpg",
-              `an @ in the path` = "https://example.org/thumbs/a@2x.jpg")
+              `a token before the host` = "https://token@example.org/a.jpg",
+              `credentials before an s3 bucket` = "s3://key@bucket/a.tif",
+              `an @ in the path` = "https://example.org/thumbs/a@2x.jpg",
+              `an @ in the query` = "https://example.org/a.jpg?u=a@b",
+              `an @ in the fragment` = "https://example.org/a.jpg#a@b",
+              `an empty host` = "https:///Users/someone/a.jpg", `an empty host before a query` = "https://?x",
+              `an s3 URL with no bucket` = "s3:///key", `a port` = "https://example.org:8443/a.jpg",
+              `a host alone` = "https://example.org", `a tab` = "https://example.org/a\tb.jpg",
+              `a DEL` = "https://example.org/a\177b.jpg", `a non-ASCII path` = "https://example.org/\u00e9.jpg")
 )
 # 2^53 is written with 15 significant digits (digits = NA), so it reaches the file as a
 # smaller, safe integer; the released v1.1.0 parts case keeps it, and the input's bytes,

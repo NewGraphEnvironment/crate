@@ -206,12 +206,14 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
       stac_refuse("input_href_not_string",
                   "{.field context.inputs[{name}].href} is not a non-empty string: {.val {format(href)}}.")
     }
-    # A URL a reader can fetch: http, https or s3, no space or control character, and no
-    # credentials before the host. A relative href resolves against the item's own location,
-    # and a local path, a file: URI included, names nothing a reader can fetch and publishes
-    # the writer's machine. \\z, not $: in a Perl regex $ also matches before a trailing newline
-    if (!grepl("^(https?|s3)://[^\\x01-\\x20\\x7f]+\\z", href, perl = TRUE) ||
-          grepl("^[a-z0-9]+://[^/?#]*@", href)) {
+    # A URL a reader can fetch: http, https or s3; a host (the authority, up to the first /, ?
+    # or #) that is not empty and holds no @, so no credentials; then any path, query or
+    # fragment; and no space or control character anywhere. A relative href resolves against
+    # the item's own location, and a local path, a file: URI or an empty host included, names
+    # nothing a reader can fetch and publishes the writer's machine. \\z, not $: in a Perl
+    # regex $ also matches before a trailing newline
+    url <- "^(https?|s3)://[^/?#@\\x01-\\x20\\x7f]+([/?#][^\\x01-\\x20\\x7f]*)?\\z"
+    if (!grepl(url, href, perl = TRUE)) {
       stac_refuse("input_href_not_url", c(
         "{.field context.inputs[{name}].href} is not an http, https or s3 URL without credentials.",
         "i" = "Record the public URL the input can be fetched from, or leave the href out."
