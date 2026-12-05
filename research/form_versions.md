@@ -44,7 +44,8 @@ which harvested tables already carry; its `first_seen` is measured like the rest
 ## What was measured (2026-11-16)
 
 Read again through mm on 2026-12-05 (#87): 22 projects and 1,126 versions. The 20 versions
-added since touch no form file, and everything below came out the same.
+added since touch no form file, so every form-file count below and every variant came out the
+same.
 
 - 21 projects, 1,106 versions; 12 projects ever held a file named for one of the forms: 141
   paths, 635 form-file versions, 575 distinct files, 2023-05 to 2026-11.

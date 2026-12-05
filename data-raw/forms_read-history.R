@@ -77,8 +77,9 @@
 pkgload::load_all(quiet = TRUE)
 source("data-raw/forms_gpkg-decl.R")
 
-# 0.2.0 is the first mm whose changesets carry the client, the geodiff flag and
-# its summary, and whose helper asks the server MERGIN_URL names.
+# mm's changesets carry the client, the geodiff flag and its summary from
+# 0.1.0; from 0.2.0 its helper also asks the server MERGIN_URL names, as the
+# command-line client does.
 if (utils::packageVersion("mm") < "0.2.0") {
   stop("Needs mm (>= 0.2.0); this library has ", utils::packageVersion("mm"),
        ". Install it with pak::pak(\"NewGraphEnvironment/mm\").", call. = FALSE)
@@ -138,6 +139,10 @@ fetch_file <- function(r, gpkg) {
   on.exit(unlink(paste0(part, c("", "-wal", "-shm"))))
   suppressMessages(mm::mm_file_get(r$project, r$path, part, r$version, overwrite = TRUE))
   rebuilt <- !identical(digest::digest(file = part, algo = "sha1"), r$checksum)
+  # Only a geodiff is rebuilt. mm_file_get() verifies against the server's file
+  # listing and skips the check where that has no checksum, so a file pushed
+  # whole whose bytes differ is refused here.
+  if (rebuilt && !isTRUE(r$diff)) stop("bytes differ from the checksum of a file pushed whole")
   if (rebuilt) {
     con <- DBI::dbConnect(RSQLite::SQLite(), part, flags = RSQLite::SQLITE_RO)
     ok <- DBI::dbGetQuery(con, "PRAGMA integrity_check")[[1]]

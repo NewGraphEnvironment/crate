@@ -69,6 +69,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
   - one fetch path (decision 6)
   - the cache rules (decisions 2–5)
   - the mm floor (decision 7)
+- [x] Folded from code-check round 1: `fetch_file()` refuses a file pushed whole whose bytes differ (the old path refused it; mm skips its own check where the listing has no checksum); proved with a mocked fetch, and all 274 rebuilt files' rows carry the geodiff flag
 - [x] Folded from the plan review: `read` lists a form file with no checksum as a failure (mm returns NA where the old client errored), and `write` stops on a walk row it cannot match
 - [x] Rewrite the header comment (l.12-34) to describe mm, its rebuilt-file check and the single cache, and remove the text about the form-tooling package's refusal
 - [x] `lintr::lint("data-raw/forms_read-history.R")`: no lint the baseline file lacks (per-line comparison)
@@ -90,7 +91,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Tell the owner that the old `raw/` and `agents/` cache directories are unused now and can be deleted by hand. They sit outside the repository, so nothing in the PR removes them.
+- [ ] Tell the owner that the old `raw/` and `agents/` cache directories are unused now and can be deleted by hand, and so are the 406 stray `.part-wal`/`.part-shm` files in `files/` that the old rebuilt-file path left. They sit outside the repository, so nothing in the PR removes them.
 
 ## Validation
 
