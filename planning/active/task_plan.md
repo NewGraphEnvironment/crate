@@ -41,9 +41,9 @@ Decided in the plan (mechanism, by the agent at plan time):
 - [x] Publish: `pkgdown/assets/receipt/mapping/v1.2.0/mapping.csv`, plus a CHANGELOG `## mapping v1.2.0` entry (the links row, `href` and `bytes` in `context.inputs`, the five codes, no form or register change).
 
 ## Phase 4: Docs
-- [ ] `vignettes/receipt.Rmd`: mapping section → v1.2.0, with one worked input (thumbnail URL, sha256, bytes) shown as its item link.
-- [ ] `research/provenance_receipt.md`: `context.inputs` table row (`href`, `bytes`), a decision paragraph (URL is context, never identity; mirrored as `derived_from`; why "public only" is moot), and the Verified line.
-- [ ] `CLAUDE.md` status: one clause saying inputs are mirrored as `derived_from` since #88. `NEWS.md` entry.
+- [x] `vignettes/receipt.Rmd`: mapping section → v1.2.0, with one worked input (thumbnail URL, sha256, bytes) shown as its item link.
+- [x] `research/provenance_receipt.md`: `context.inputs` table row (`href`, `bytes`), a decision paragraph (URL is context, never identity; mirrored as `derived_from`; why "public only" is moot), and the Verified line.
+- [x] `CLAUDE.md` status: one clause saying inputs are linked (rel `via`) since #88. `NEWS.md`: written by `/gh-pr-merge` at release, as every entry is a version heading.
 
 ## Phase 5: Cross-repo follow-ups (our repos)
 - [ ] Open a stacs issue so `receipt.stac_fields` runs mapping v1.2.0's `stac.json`, covering links and #65's two codes.
