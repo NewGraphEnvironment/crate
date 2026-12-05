@@ -25,8 +25,11 @@
 #'   one that changed; `summary`, named numbers such as
 #'   `rows` or `km_total`; and `tolerance`, `list(tables = list(<table> =
 #'   list(<column> = 1e-9)), summary = list(<name> = 1e-6))`.
-#' * `context`: anything of `run` (identifiers), `session`, `inputs` (each input's
-#'   own result, for reporting), `toolchain` and `time`. `time` defaults to now, in
+#' * `context`: anything of `run` (identifiers), `session`, `inputs` (keyed by input
+#'   name: each input's own result, for reporting, and where it was read from, as `href`,
+#'   with its size, `bytes`, which [crt_receipt_stac()] publishes as a `via` link, so the
+#'   href must be the input's public, unsigned URL),
+#'   `toolchain` and `time`. `time` defaults to now, in
 #'   UTC; `toolchain` is filled with R's version and, when loaded, GDAL's, terra's,
 #'   sf's and arrow's, and entries given here win. The host is recorded unless
 #'   `publish = TRUE`.
@@ -208,7 +211,7 @@ receipt_build <- function(dir, output, recipe, result, context, keys, lockfile, 
 # published at the same path under the site's receipt/.
 receipt_version <- function() "1.0.0"
 receipt_register_version <- function() "1.0.0"
-receipt_mapping_version <- function() "1.1.0"
+receipt_mapping_version <- function() "1.2.0"
 
 receipt_contract_file <- function(part, version, file) {
   system.file("extdata", "receipt", part, paste0("v", version), file, package = "crate",

@@ -78,7 +78,9 @@ test_that("every released contract file has the bytes it was released with", {
     "register/v1.0.0/register.csv" = "f60f171dbae277d3c5b54999d76b2a53d49e1e0cfba725ac36091a9fbd28b4d2",
     "mapping/v1.0.0/mapping.csv" = "d71d34d1681ec126231d133c5191595d2bb842fa778465e60fb4ada7e1bd53ef",
     "mapping/v1.1.0/mapping.csv" = "796af7c73460ac74ea57ad30ea7edaf3d69d1c2b076e3a1aed18efcfd6c1e0db",
-    "mapping/v1.1.0/stac.json" = "6cdeebdc99fcd8b2de35c1b3f55eb7d511de63b9ae1507f05542c001f5d2a267"
+    "mapping/v1.1.0/stac.json" = "6cdeebdc99fcd8b2de35c1b3f55eb7d511de63b9ae1507f05542c001f5d2a267",
+    "mapping/v1.2.0/mapping.csv" = "633a274e224a7a290c75a0add0d886ea722b819ed7e6c2a453ac98a1cc385249",
+    "mapping/v1.2.0/stac.json" = "4938ad826adc770051a1096c78c3eb84b13b12cb13b59343c472771d32b66bd3"
   )
   root <- system.file("extdata", "receipt", package = "crate", mustWork = TRUE)
   on_disk <- list.files(root, recursive = TRUE)
@@ -178,6 +180,10 @@ test_that("stac.json: the item fields each receipt maps to, or the code of its r
   expect_false("receipt:recipe_id" %in% names(migrated$expected$properties))
   receipt_only <- named[["the receipt asset alone: file:checksum, no file:size"]]$expected$assets$receipt
   expect_identical(names(receipt_only), "file:checksum")
+  linked <- named[["an input with an href, sha256 and bytes: a link with file:checksum and file:size"]]
+  expect_identical(vapply(linked$expected$links, `[[`, "", "rel"), "via")
+  expect_identical(linked$expected$links[[1]][["file:checksum"]],
+                   paste0("1220", linked$receipt$recipe$inputs$thumbnail$sha256))
 })
 
 # Every path the mapping reads is a case in every state that reaches its guard. The paths
@@ -191,8 +197,12 @@ test_that("stac.json covers every path the mapping reads, absent, null and the w
   keys <- m$receipt_key[m$source_format == "STAC item" & nzchar(m$receipt_key) &
                           !startsWith(m$receipt_key, "context.legacy")]
   expect_setequal(keys, c("context.time", "recipe.code[{repo}].version", "recipe.recipe_id",
-                          "result.parts[*].sha256", "result.parts[*].bytes"))
-  keys <- sub("[*]", "[walks.csv]", sub("[{repo}]", "[link]", keys, fixed = TRUE), fixed = TRUE)
+                          "result.parts[*].sha256", "result.parts[*].bytes",
+                          "context.inputs[*].href", "recipe.inputs[*].sha256", "context.inputs[*].bytes"))
+  # {repo} is link; a part is walks.csv, and an input thumbnail, as the generator names them
+  keys <- sub("[{repo}]", "[link]", keys, fixed = TRUE)
+  keys <- sub("inputs[*]", "inputs[thumbnail]", keys, fixed = TRUE)
+  keys <- sub("[*]", "[walks.csv]", keys, fixed = TRUE)
   # each key's ancestors: cut at every `.` or `[` outside a bracket
   ancestors <- unlist(lapply(keys, function(k) {
     # mask what is inside brackets, at the same length, so walks.csv's dot is not a cut
