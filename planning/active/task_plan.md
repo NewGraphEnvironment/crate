@@ -84,7 +84,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 5: Research note
 
-- [ ] `research/form_versions.md`:
+- [x] `research/form_versions.md`:
   - the `**Verified:**` date, and `**Produced by:**` naming mm 0.2.x
   - the "Files the server rebuilt" paragraph says mm checks them (integrity and row counts against the previous version), with the re-run's numbers
 
