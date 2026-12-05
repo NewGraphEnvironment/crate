@@ -301,8 +301,8 @@ write_vectors(compare, "compare.json", dir = register_dir)
 #                     receipt: a receipt; assets: {<asset key>: <href relative to the item>}
 #                     receipt_asset, receipt_sha256: the receipt asset's key and the digest of
 #                     the published receipt's bytes, or null
-#                     expected: {stac_extensions, properties, assets}, compared as canonical
-#                     JSON; null where the case is refused
+#                     expected: {stac_extensions, properties, assets, links}, compared as
+#                     canonical JSON; null where the case is refused. links from v1.2.0 (#88)
 #                     error: null, or the code of the refusal, the `code` crt_receipt_stac()'s
 #                     condition carries. A runner compares codes, never messages. A case for
 #                     a path in a state carries a receipt changed in that path alone, its
@@ -378,6 +378,24 @@ within_code <- function(r, name, entry) {
   r$recipe$code <- c(r$recipe$code, stats::setNames(list(entry), name))
   r
 }
+# An input of the kind #88 is for: a source file with no receipt of its own, identified in
+# the recipe by its bytes' sha256, its URL and size recorded in the context
+thumb_href <- "https://example.org/thumbs/bc_1234_567.jpg"
+with_input <- function(r, name = "thumbnail", href = thumb_href, bytes = 51234L,
+                       recipe = list(sha256 = strrep("b", 64))) {
+  r$recipe$inputs[[name]] <- recipe
+  entry <- list()
+  if (!is.null(href)) entry$href <- href
+  if (!is.null(bytes)) entry$bytes <- bytes
+  r$context$inputs[[name]] <- entry
+  rehash(r)
+}
+b1i <- with_input(b1)
+# An assets argument whose key is "" (#65): jsonlite would write the key as its position
+empty_asset_key <- function(case) {
+  names(case$assets)[names(case$assets) == ""] <- "__crate_empty_key__"
+  case
+}
 all_parts <- list(access = "access_check.csv", visits_link = "visits_link.csv",
                   visits_species = "visits_species.csv", walks = "walks.csv")
 stac <- list(
@@ -403,7 +421,25 @@ stac <- list(
   # A repository's name keys processing:software
   empty_key(stac_case("recipe.code a repository with an empty name",
                       rehash(within_code(b1, "", list(commit = strrep("c", 40), dirty = FALSE, version = "9.9"))),
-                      error = "repo_name_empty"))
+                      error = "repo_name_empty")),
+  # Inputs with an href, as derived_from links (#88)
+  stac_case("an input with an href, sha256 and bytes: a link with file:checksum and file:size", b1i),
+  stac_case("an input whose bytes are not recorded: a link with no file:size", with_input(b1, bytes = NULL)),
+  stac_case("an input with no href is not linked, and no link needs no file extension",
+            with_input(b1, href = NULL)),
+  stac_case("an input identified by its version: a link with no file:checksum",
+            with_input(b1, name = "fwa_stream_networks", bytes = NULL,
+                       recipe = list(version_id = "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"))),
+  stac_case("links in the order of their input names, by code point",
+            with_input(with_input(with_input(b1, "b", "https://example.org/b.jpg"), "a", "https://example.org/a.jpg"),
+                       "Z", "https://example.org/Z.jpg")),
+  stac_case("an input's link beside every part and the receipt asset", b1i, all_parts, "receipt", b1_sha256),
+  stac_case("an href whose name the recipe's inputs lack is refused",
+            rehash(local({ r <- b1i; r$recipe$inputs$thumbnail <- NULL; r })), error = "input_not_in_recipe"),
+  # The assets argument's own shape (#65)
+  empty_asset_key(stac_case("an asset with an empty key is refused", b1, stats::setNames(list("walks.csv"), ""),
+                            error = "assets_not_named")),
+  stac_case("an asset with an empty href is refused", b1, list(data = ""), error = "href_empty")
 )
 
 # ---- every path the mapping reads, in every state ----
@@ -434,7 +470,8 @@ states <- list(
                  `an array` = list("0.31.2"), `followed by a newline` = "0.31.2\n"),
   bytes = list(absent = NULL, null = json_null, fractional = 1.5, negative = -1L, `a string` = "124",
                true = TRUE, zero = 0L, `2^53` = 2^53),
-  form = list(absent = NULL, null = json_null, `another form` = "2.0.0", `a number` = 1L, empty = "")
+  form = list(absent = NULL, null = json_null, `another form` = "2.0.0", `a number` = 1L, empty = ""),
+  href = list(absent = NULL, null = json_null, `a number` = 1L, true = TRUE, empty = "", `an array` = list("x"))
 )
 walks <- list(walks = "walks.csv")
 paths <- list(
@@ -446,11 +483,17 @@ paths <- list(
   list(c("result", "parts", "walks.csv"), "object", walks),
   list(c("result", "parts", "walks.csv", "sha256"), "sha256", walks),
   list(c("result", "parts", "walks.csv", "bytes"), "bytes", walks),
-  list(c("context"), "object", NULL), list(c("context", "time"), "time", NULL)
+  list(c("context"), "object", NULL), list(c("context", "time"), "time", NULL),
+  # An input's link (#88), on a receipt that has one, so each state is its path's alone
+  list(c("recipe", "inputs"), "object", NULL, b1i), list(c("recipe", "inputs", "thumbnail"), "object", NULL, b1i),
+  list(c("recipe", "inputs", "thumbnail", "sha256"), "sha256", NULL, b1i),
+  list(c("context", "inputs"), "object", NULL, b1i), list(c("context", "inputs", "thumbnail"), "object", NULL, b1i),
+  list(c("context", "inputs", "thumbnail", "href"), "href", NULL, b1i),
+  list(c("context", "inputs", "thumbnail", "bytes"), "bytes", NULL, b1i)
 )
 # The way a path is named in a case: result.parts[walks.csv].sha256
 path_label <- function(path) {
-  keyed <- c(code = TRUE, parts = TRUE)
+  keyed <- c(code = TRUE, parts = TRUE, inputs = TRUE)
   out <- path[1]
   for (i in seq_along(path)[-1]) {
     out <- if (path[i - 1] %in% names(keyed)) paste0(out, "[", path[i], "]") else paste0(out, ".", path[i])
@@ -459,7 +502,8 @@ path_label <- function(path) {
 }
 for (p in paths) {
   for (st in names(states[[p[[2]]]])) {
-    stac[[length(stac) + 1]] <- stac_case(paste(path_label(p[[1]]), st), bad(b1, p[[1]], states[[p[[2]]]][[st]]),
+    base <- if (length(p) > 3) p[[4]] else b1
+    stac[[length(stac) + 1]] <- stac_case(paste(path_label(p[[1]]), st), bad(base, p[[1]], states[[p[[2]]]][[st]]),
                                           p[[3]])
   }
 }

@@ -33,11 +33,11 @@ Decided in the plan (mechanism, by the agent at plan time):
 - [x] `devtools::document()`, then `lintr::lint_package()`, comparing per line against main.
 
 ## Phase 3: Mapping v1.2.0 and its vectors
-- [ ] `inst/extdata/receipt/mapping/v1.2.0/`: `mapping.csv` is v1.1.0's plus one `STAC item` row for `links[derived_from]` (receipt keys `context.inputs[*].href`, `recipe.inputs[*].sha256` with `multihash`, `context.inputs[*].bytes`) and a note giving the rules above. `README.md` adds the `links` member and the five codes. v1.1.0 is left untouched.
-- [ ] `data-raw/receipt_vectors.R`: worked cases for inputs (a sha256 input with href and bytes; one without bytes; a version_id input; no href; two inputs out of name order), path-state cases for `context.inputs`, `context.inputs.<name>`, `.href` and `.bytes`, and the two #65 cases. Then regenerate `stac.json` into v1.2.0.
-- [ ] `tests/testthat/test-crt_receipt_vectors.R`: the paths derived from `mapping.csv` cover the new row; add v1.2.0's `mapping.csv` sha256 to the frozen-file list.
-- [ ] `data-raw/receipt_vectors_crosscheck.py`: its own reading of the links row, and run it over v1.2.0 (and again over v1.1.0, which must still pass).
-- [ ] Publish: `pkgdown/assets/receipt/mapping/v1.2.0/mapping.csv`, plus a CHANGELOG `## mapping v1.2.0` entry (the links row, `href` and `bytes` in `context.inputs`, the five codes, no form or register change).
+- [x] `inst/extdata/receipt/mapping/v1.2.0/`: `mapping.csv` is v1.1.0's plus one `STAC item` row for `links[derived_from]` (receipt keys `context.inputs[*].href`, `recipe.inputs[*].sha256` with `multihash`, `context.inputs[*].bytes`) and a note giving the rules above. `README.md` adds the `links` member and the five codes. v1.1.0 is left untouched.
+- [x] `data-raw/receipt_vectors.R`: worked cases for inputs (a sha256 input with href and bytes; one without bytes; a version_id input; no href; two inputs out of name order), path-state cases for `context.inputs`, `context.inputs.<name>`, `.href` and `.bytes`, and the two #65 cases. Then regenerate `stac.json` into v1.2.0.
+- [x] `tests/testthat/test-crt_receipt_vectors.R`: the paths derived from `mapping.csv` cover the new row; add v1.2.0's `mapping.csv` sha256 to the frozen-file list.
+- [x] `data-raw/receipt_vectors_crosscheck.py`: its own reading of the links row, and run it over v1.2.0 (and again over v1.1.0, which must still pass).
+- [x] Publish: `pkgdown/assets/receipt/mapping/v1.2.0/mapping.csv`, plus a CHANGELOG `## mapping v1.2.0` entry (the links row, `href` and `bytes` in `context.inputs`, the five codes, no form or register change).
 
 ## Phase 4: Docs
 - [ ] `vignettes/receipt.Rmd`: mapping section → v1.2.0, with one worked input (thumbnail URL, sha256, bytes) shown as its item link.
