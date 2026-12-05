@@ -1,7 +1,7 @@
 # Fish passage form versions
 
-**Verified:** 2026-11-16 · **Issues:** #36 (this), #13 (the schemas it extends) ·
-**Produced by:** `data-raw/forms_read-history.R` (the form-tooling package 0.94.0), then
+**Verified:** 2026-12-05 · **Issues:** #36 (this), #13 (the schemas it extends), #87 (read
+through mm) · **Produced by:** `data-raw/forms_read-history.R` (mm 0.2.1), then
 `data-raw/forms_derive-schemas.R` · **Status:** settled for 2023 to 2026-11; re-run each season.
 
 Which column sets the five fish passage forms (`form_pscis`, `form_fiss_site`,
@@ -43,6 +43,10 @@ which harvested tables already carry; its `first_seen` is measured like the rest
 
 ## What was measured (2026-11-16)
 
+Read again through mm on 2026-12-05 (#87): 22 projects and 1,126 versions. The 20 versions
+added since touch no form file, so every form-file count below and every variant came out the
+same.
+
 - 21 projects, 1,106 versions; 12 projects ever held a file named for one of the forms: 141
   paths, 635 form-file versions, 575 distinct files, 2023-05 to 2026-11.
 - Column sets per form, and how many took records: pscis 39 / 3, fiss_site 30 / 4,
@@ -65,11 +69,17 @@ which harvested tables already carry; its `first_seen` is measured like the rest
 
 ## How each fact was checked
 
-- **Files the server rebuilt.** A version pushed as a geodiff is rebuilt by the server from its
-  base file and diffs, so its bytes never match the checksum the pushing client computed, and
-  `rfp_mergin_file_get()` refuses it: 274 of the 575 files. Each is fetched without the
-  checksum and kept only if the version's change for that path is a geodiff and SQLite's
-  integrity check passes. No file uploaded whole failed the checksum. Then every geodiff
+- **Files the server rebuilt.** The server can rebuild a version pushed as a geodiff from its
+  base file and diffs, and then its bytes do not match the checksum the pushing client
+  computed: 274 of the 575 files, all at geodiff versions. The other 87 geodiff versions came
+  back with matching bytes. Where the server's file listing carries a checksum, as it did for all 274
+  (the client the first read used refused each of them on it), `mm::mm_file_get()` accepts such
+  a file only when the version's change for that path is a geodiff, SQLite's integrity check
+  passes, and each table the diff touched holds the previous version's rows plus its inserts
+  minus its deletes; where it carries none, mm checks nothing. So the script itself refuses a
+  file uploaded whole whose bytes differ and runs the integrity check on every file whose bytes
+  differ. No file uploaded whole failed the checksum. Fetched again through mm, all 274
+  came back byte-identical to the first fetch. Then every geodiff
   version with a predecessor (361) was checked: its record count is the predecessor's plus the
   diff's inserts minus its deletes, from the server's own summary. None disagree.
 - **Fingerprints.** Three variants, fetched again from the service and read with the harvester's
@@ -92,7 +102,8 @@ which harvested tables already carry; its `first_seen` is measured like the rest
 
 ## Re-running it for a new season
 
-From the repository root, in a UTF-8 locale, with sync-service credentials in the environment:
+From the repository root, in a UTF-8 locale, with mm (>= 0.2.0) installed, its Python stack in
+place (`mm::mm_healthcheck()`) and sync-service credentials in the environment:
 
 ```sh
 Rscript data-raw/forms_read-history.R read    # resumable; caches outside the repository
