@@ -70,12 +70,13 @@ Never from a part, since a receipt is not one of its own parts, and with no
 \code{file:size}, deliberately: the digest identifies the bytes (crate#60).
 \item \code{links}: each input whose \verb{context.inputs.<name>} records an \code{href}, as a
 \code{derived_from} link titled with the input's name (crate#88), in the order of the
-names by code point. It carries \code{file:checksum} (multihash) when
-\verb{recipe.inputs.<name>} identifies the input by its \code{sha256}, and \code{file:size} when
-\verb{context.inputs.<name>.bytes} records its size. An input with no href is not linked,
-and an href whose name \code{recipe.inputs} lacks is refused: a link names an input of the
-recipe. The URL is context, never identity, so a writer keeps one private by not
-recording it.
+names by code point. The href must be an absolute URI. It carries \code{file:checksum}
+(multihash) when \verb{recipe.inputs.<name>} identifies the input by its \code{sha256}, which
+must then hash exactly the bytes the href serves, and \code{file:size} when
+\verb{context.inputs.<name>.bytes} records its size. An input with no href, or whose
+context entry is not an object, is not linked, and an href whose name
+\code{recipe.inputs} lacks is refused: a link names an input of the recipe. The URL is
+context, never identity, so a writer keeps one private by not recording it.
 \item \code{stac_extensions}: the file, processing and receipt extension URLs, in that order,
 each only when one of its fields is present, on an asset or a link.
 }

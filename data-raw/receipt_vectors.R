@@ -391,6 +391,12 @@ with_input <- function(r, name = "thumbnail", href = thumb_href, bytes = 51234L,
   rehash(r)
 }
 b1i <- with_input(b1)
+# A context.inputs entry keyed "", written through the same sentinel
+empty_input_key <- function(case) {
+  nm <- names(case$receipt$context$inputs)
+  names(case$receipt$context$inputs)[nm == ""] <- "__crate_empty_key__"
+  case
+}
 # An assets argument whose key is "" (#65): jsonlite would write the key as its position
 empty_asset_key <- function(case) {
   names(case$assets)[names(case$assets) == ""] <- "__crate_empty_key__"
@@ -436,6 +442,17 @@ stac <- list(
   stac_case("an input's link beside every part and the receipt asset", b1i, all_parts, "receipt", b1_sha256),
   stac_case("an href whose name the recipe's inputs lack is refused",
             rehash(local({ r <- b1i; r$recipe$inputs$thumbnail <- NULL; r })), error = "input_not_in_recipe"),
+  # context.inputs is open: an entry that is not an object records no href, so is not linked
+  stac_case("an input entry that is not an object is not linked",
+            local({ r <- b1i; r$context$inputs$evidence_md5 <- "a;b;c"; r })),
+  stac_case("recipe.inputs is read only for a linked input, and bytes only beside an href",
+            rehash(local({ r <- b1; r$recipe$inputs <- "x"; r$context$inputs <- list(thumbnail = list(bytes = 1.5)); r }))),
+  empty_input_key(stac_case("an href under an empty input name is refused",
+                            local({ r <- b1; r$context$inputs <- stats::setNames(list(list(href = thumb_href)), ""); r }),
+                            error = "input_not_in_recipe")),
+  stac_case("links follow code points, not UTF-16 code units",
+            with_input(with_input(with_input(b1, "\U0001F600", "https://example.org/emoji.jpg"),
+                                  "\uFF21", "https://example.org/fullwidth.jpg"), "z", "https://example.org/z.jpg")),
   # The assets argument's own shape (#65)
   empty_asset_key(stac_case("an asset with an empty key is refused", b1, stats::setNames(list("walks.csv"), ""),
                             error = "assets_not_named")),
@@ -471,7 +488,9 @@ states <- list(
   bytes = list(absent = NULL, null = json_null, fractional = 1.5, negative = -1L, `a string` = "124",
                true = TRUE, zero = 0L, `2^53` = 2^53),
   form = list(absent = NULL, null = json_null, `another form` = "2.0.0", `a number` = 1L, empty = ""),
-  href = list(absent = NULL, null = json_null, `a number` = 1L, true = TRUE, empty = "", `an array` = list("x"))
+  href = list(absent = NULL, null = json_null, `a number` = 1L, true = TRUE, empty = "", `an array` = list("x"),
+              `a relative path` = "thumbs/bc_1234_567.jpg", `a local path` = "/Users/someone/bc_1234_567.jpg",
+              `a drive letter` = "C:/thumbs/bc_1234_567.jpg")
 )
 walks <- list(walks = "walks.csv")
 paths <- list(

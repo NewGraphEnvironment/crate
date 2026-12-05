@@ -194,13 +194,44 @@ test_that("an input the mapping cannot place is refused with its code", {
     x$recipe$recipe_id <- crate:::crt_receipt_recipe_id(x$recipe)
     expect_identical(code(crt_receipt_stac(x)), "input_sha256_not_sha256", info = format(bad))
   }
-  for (path in list(c("context", "inputs"), c("context", "inputs", "thumbnail"),
-                    c("recipe", "inputs"), c("recipe", "inputs", "thumbnail"))) {
+  for (bad in c("data/raw/bc_1234.jpg", "/Users/someone/bc_1234.jpg", "C:/photos/bc_1234.jpg", "//host/x.jpg")) {
+    x <- r
+    x$context$inputs$thumbnail$href <- bad
+    expect_identical(code(crt_receipt_stac(x)), "input_href_not_absolute", info = bad)
+  }
+  for (path in list(c("context", "inputs"), c("recipe", "inputs"), c("recipe", "inputs", "thumbnail"))) {
     x <- r
     x[[path]] <- "x"
     if (path[1] == "recipe") x$recipe$recipe_id <- crate:::crt_receipt_recipe_id(x$recipe)
     expect_identical(code(crt_receipt_stac(x)), "block_not_object", info = paste(path, collapse = "."))
   }
+})
+
+test_that("an input entry that is not an object records no href, and is not linked", {
+  # A writer may keep a digest in context.inputs as a string; the form allows it
+  r <- with_input(crt_receipt_read(wc()))
+  r$context$inputs$evidence_md5 <- "a;b;c"
+  s <- crt_receipt_stac(r)
+  expect_identical(vapply(s$links, `[[`, "", "title"), "thumbnail")
+  # recipe.inputs is read only for an input that is linked, and bytes only beside an href
+  x <- crt_receipt_read(wc())
+  x$recipe$inputs <- "x"
+  x$context$inputs <- list(evidence_md5 = "a;b;c", thumbnail = list(bytes = 1.5))
+  expect_identical(crt_receipt_stac(x)$links, list())
+})
+
+test_that("an href under an empty input name is refused, never read as null", {
+  r <- crt_receipt_read(wc())
+  r$context$inputs <- stats::setNames(list(list(href = thumb_href)), "")
+  expect_identical(code(crt_receipt_stac(r)), "input_not_in_recipe")
+})
+
+test_that("links follow code points, not UTF-16 code units", {
+  r <- crt_receipt_read(wc())
+  r <- with_input(r, name = "\U0001F600", href = "https://example.org/emoji.jpg")
+  r <- with_input(r, name = "\uFF21", href = "https://example.org/fullwidth.jpg")
+  r <- with_input(r, name = "z", href = "https://example.org/z.jpg")
+  expect_identical(vapply(crt_receipt_stac(r)$links, `[[`, "", "title"), c("z", "\uFF21", "\U0001F600"))
 })
 
 test_that("the assets argument's own refusals carry their codes (#65)", {
@@ -231,6 +262,7 @@ test_that("an item built from each case passes the receipt field schema", {
     item$stac_extensions <- as.list(s$stac_extensions)
     item$properties <- c(list(datetime = base$properties$datetime), s$properties)
     item$assets <- lapply(s$assets, function(a) c(list(href = "x", roles = list("data")), a))
+    item$links <- c(base$links, s$links)
     # The schema applies to an item that lists it; one with no receipt field (a migrated
     # receipt's) lists it not, and carries no receipt: field it would check
     url <- "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"

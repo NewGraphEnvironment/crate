@@ -35,12 +35,13 @@
 #'   `file:size`, deliberately: the digest identifies the bytes (crate#60).
 #' * `links`: each input whose `context.inputs.<name>` records an `href`, as a
 #'   `derived_from` link titled with the input's name (crate#88), in the order of the
-#'   names by code point. It carries `file:checksum` (multihash) when
-#'   `recipe.inputs.<name>` identifies the input by its `sha256`, and `file:size` when
-#'   `context.inputs.<name>.bytes` records its size. An input with no href is not linked,
-#'   and an href whose name `recipe.inputs` lacks is refused: a link names an input of the
-#'   recipe. The URL is context, never identity, so a writer keeps one private by not
-#'   recording it.
+#'   names by code point. The href must be an absolute URI. It carries `file:checksum`
+#'   (multihash) when `recipe.inputs.<name>` identifies the input by its `sha256`, which
+#'   must then hash exactly the bytes the href serves, and `file:size` when
+#'   `context.inputs.<name>.bytes` records its size. An input with no href, or whose
+#'   context entry is not an object, is not linked, and an href whose name
+#'   `recipe.inputs` lacks is refused: a link names an input of the recipe. The URL is
+#'   context, never identity, so a writer keeps one private by not recording it.
 #' * `stac_extensions`: the file, processing and receipt extension URLs, in that order,
 #'   each only when one of its fields is present, on an asset or a link.
 #'
@@ -186,25 +187,42 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
   }
 
   # Each input whose context records an href, as a derived_from link (#88), in the order of
-  # the input names by code point, so every implementation writes the same array
-  inputs <- stac_block(recipe, "inputs", "recipe.inputs")
+  # the input names by code point, so every implementation writes the same array. An entry
+  # that is not an object records no href (context.inputs is open: a writer may keep a
+  # digest there as a string), and recipe.inputs is read only for an input that is linked.
   cin <- stac_block(context, "inputs", "context.inputs")
+  inputs <- NULL
   links <- list()
-  for (name in sort(as.character(names(cin)), method = "radix")) {
-    entry <- stac_block(cin, name, paste0("context.inputs[", name, "]"))
+  for (k in order(as.character(names(cin)), method = "radix")) {
+    name <- names(cin)[k]
+    entry <- cin[[k]]
+    if (!stac_is_object(entry)) next
     href <- entry[["href"]]
     if (stac_absent(href)) next
     if (!(is.character(href) && length(href) == 1L && nzchar(href))) {
       stac_refuse("input_href_not_string",
                   "{.field context.inputs[{name}].href} is not a non-empty string: {.val {format(href)}}.")
     }
-    if (!name %in% names(inputs)) {
+    # An absolute URI: a relative href resolves against the item's own location, and a
+    # local path (a drive letter is one character) names nothing a reader can fetch
+    if (!grepl("^[A-Za-z][A-Za-z0-9+.-]+:", href)) {
+      stac_refuse("input_href_not_absolute", c(
+        "{.field context.inputs[{name}].href} is not an absolute URI: {.val {href}}.",
+        "i" = "Record where the input can be fetched, scheme and all, or leave the href out."
+      ))
+    }
+    if (is.null(inputs)) inputs <- stac_block(recipe, "inputs", "recipe.inputs")
+    at <- match(name, names(inputs))
+    if (is.na(at) || !nzchar(name)) {
       stac_refuse("input_not_in_recipe", c(
         "{.field context.inputs[{name}]} has an href, and {.field recipe.inputs} has no input {.val {name}}.",
         "i" = "A link names an input of the recipe: record it there too, by its sha256, version or {.field none}."
       ))
     }
-    rin <- stac_block(inputs, name, paste0("recipe.inputs[", name, "]"))
+    rin <- inputs[[at]]
+    if (!stac_is_object(rin)) {
+      stac_refuse("block_not_object", "{.field recipe.inputs[{name}]} is present but not an object.")
+    }
     link <- list(rel = "derived_from", href = href, title = name)
     if ("sha256" %in% names(rin)) {
       link[["file:checksum"]] <- paste0("1220", stac_sha256(rin[["sha256"]], paste0("recipe.inputs[", name, "].sha256"),

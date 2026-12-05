@@ -30,7 +30,7 @@ error}`.
 
 | code | refused |
 |---|---|
-| `block_not_object` | the receipt, or a block or entry it reads (`output`, `recipe`, `result`, `context`, `recipe.code` and each entry, `result.parts` and each part, `recipe.inputs` and a linked input's entry, `context.inputs` and each entry), present but not an object, `null` included: never read as absent |
+| `block_not_object` | the receipt, or a block or entry it reads (`output`, `recipe`, `result`, `context`, `recipe.code` and each entry, `result.parts` and each part, `recipe.inputs` and a linked input's entry, `context.inputs`), present but not an object, `null` included: never read as absent |
 | `receipt_version_unknown` | `output.receipt_version` is not `1.0.0`, the form this mapping reads, or is missing |
 | `recipe_id_missing` | `recipe.recipe_id` null or missing on a receipt that was not migrated (no `output.migrated_from`), whose item would read as migrated |
 | `recipe_id_on_migrated` | `recipe.recipe_id` set on a migrated receipt |
@@ -44,7 +44,8 @@ error}`.
 | `part_sha256_not_sha256` | that part's `sha256` not exactly 64 lower-case hex digits |
 | `bytes_not_whole` | that part's `bytes` not a whole number of at least 0 |
 | `input_href_not_string` | a `context.inputs` entry's `href` present and not null, and not a non-empty string |
-| `input_not_in_recipe` | a `context.inputs` entry with an `href` whose name `recipe.inputs` lacks: a link names an input of the recipe |
+| `input_href_not_absolute` | that `href` not an absolute URI: it must start with a scheme of two or more characters and a colon (`[A-Za-z][A-Za-z0-9+.-]+:`), so a relative path, a local path and a drive letter are refused |
+| `input_not_in_recipe` | a `context.inputs` entry with an `href` whose name `recipe.inputs` lacks, the empty name included: a link names an input of the recipe |
 | `input_sha256_not_sha256` | a linked input's `recipe.inputs.<name>.sha256`, present, not exactly 64 lower-case hex digits |
 | `input_bytes_not_whole` | a linked input's `context.inputs.<name>.bytes`, present and not null, not a whole number of at least 0 |
 | `receipt_asset_not_string`, `receipt_asset_empty` | the receipt asset's key not a string, or empty |
@@ -60,16 +61,25 @@ newline (Python's `$` with `re.match`) or any Unicode digit (`\d`) is not enough
 order, which is what Python's `sorted` and R's radix sort give). It carries `file:checksum`, the
 multihash of `recipe.inputs.<name>.sha256`, only when the recipe identifies the input by its
 sha256, and `file:size` only when `context.inputs.<name>.bytes` is recorded. The file extension is
-listed when an asset or a link carries a `file:` field. An `href` missing or `null` is not linked,
-and nothing else of that entry is read. The URL is context, never identity: a writer that must not
-publish an input's location leaves its `href` out.
+listed when an asset or a link carries a `file:` field.
+
+What is read, in this order, for each name of `context.inputs` (itself an object, or refused):
+the entry, which when it is not an object records no href and is skipped, since `context.inputs`
+is open and a writer may keep a digest there as a string; its `href`, which when missing or `null`
+leaves the entry unlinked and the rest of it unread (its `bytes` included); the `href`'s type, then
+its scheme; `recipe.inputs`, read only now, for a linked input, and its entry for the name, both
+objects or refused; that entry's `sha256` when the key is present, where `null` is refused like any
+other value that is not a SHA-256, since it is identity (a `null` `href` or `bytes` is read as
+absent); and `bytes`. The `sha256` names exactly the bytes the `href` serves. The URL is context,
+never identity: a writer that must not publish an input's location leaves its `href` out.
 
 **Which cases.** A few cases show the mapping's rules on the worked case. The rest are generated:
 every path the mapping reads (each `STAC item` row's receipt key, every ancestor of it, and
 `output.receipt_version` and `output.migrated_from`), each in every state that reaches its guard:
 absent, `null`, the wrong type, empty, and each way its value can be malformed. A case changes one
 path, its `recipe_id` recomputed for a change inside the recipe, so it is refused for that path
-alone. A string receipt is not a case: crate's R reads a string as a path.
+alone. A string receipt is not a case: crate's R reads a string as a path. Each
+`assets` value is a string, its href; any other type is outside the contract.
 
 **What a reading checks.** The values it publishes, the keys it publishes, and what decides them:
 `output.receipt_version`, `output.migrated_from` (by its presence, as the form schema's `if` does),

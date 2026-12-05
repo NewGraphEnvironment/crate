@@ -92,6 +92,7 @@ PROCESSING_EXT = "https://stac-extensions.github.io/processing/v1.2.0/schema.jso
 RECEIPT_EXT = "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"
 # fullmatch, never match: `$` also matches before a trailing newline
 SHA256 = re.compile(r"[0-9a-f]{64}")
+SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
 UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z")
 
 
@@ -202,16 +203,24 @@ def stac_fields(receipt, assets, receipt_asset, receipt_sha256, links=False):
     file_fields = bool(out)
     if links:
         # Each input whose context records an href, by name in code point order
-        inputs, cin = block(recipe, "inputs"), block(context, "inputs")
+        # An entry that is not an object records no href; recipe.inputs is read only for a
+        # linked input; an href must carry a URI scheme of two or more characters
+        cin, inputs = block(context, "inputs"), None
         got = []
         for name in sorted(cin):
-            entry = block(cin, name)
+            entry = cin[name]
+            if not isinstance(entry, dict):
+                continue
             href = entry.get("href")
             if href is None:
                 continue
             if not (isinstance(href, str) and href):
                 raise Refused("input_href_not_string")
-            if name not in inputs:
+            if not SCHEME.match(href):
+                raise Refused("input_href_not_absolute")
+            if inputs is None:
+                inputs = block(recipe, "inputs")
+            if name == "" or name not in inputs:
                 raise Refused("input_not_in_recipe")
             rin = block(inputs, name)
             link = {"rel": "derived_from", "href": href, "title": name}
