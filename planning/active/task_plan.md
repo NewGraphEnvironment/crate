@@ -19,12 +19,12 @@ The air photo catalogue's receipt work has, for every item, one source file with
 Decided in the plan (mechanism, by the agent at plan time):
 - Link shape: `{rel: "derived_from", href, title: <input name>, file:checksum?, file:size?}`. `file:checksum` is the multihash of `recipe.inputs.<name>.sha256` and appears only for a sha256 input. A `recipe_id`, `version_id` or `none` input that has an href still gets a link, with no checksum. `file:size` comes from `context.inputs.<name>.bytes` and appears only when that is recorded. Links are ordered by input name, sorted by code point (`method = "radix"`), so two implementations produce the same array.
 - An input with no `href` is not mirrored, which keeps every existing case's expected output unchanged apart from the new `links` member.
-- New refusal codes: `input_href_not_string` (`href` present but not a non-empty string), `input_not_in_recipe` (an `href` under a name `recipe.inputs` lacks, so the checksum would be a guess), and `input_bytes_not_whole`. A `context.inputs` or `context.inputs.<name>` that is not an object gets the existing `block_not_object`.
+- New refusal codes: `input_sha256_not_sha256` (added in Phase 1: a malformed `recipe.inputs.<name>.sha256` that a checksum would be read from, as `part_sha256_not_sha256` is for a part), `input_href_not_string` (`href` present but not a non-empty string), `input_not_in_recipe` (an `href` under a name `recipe.inputs` lacks, so the checksum would be a guess), and `input_bytes_not_whole`. A `context.inputs` or `context.inputs.<name>` that is not an object gets the existing `block_not_object`.
 - `crt_receipt_stac()` returns a `links` element (an unnamed list, empty when there are none). The file extension URL is declared when any asset *or link* carries a `file:*` field.
 - The case shape in `stac.json` is unchanged, and `expected` gains `links`.
 
 ## Phase 1: Tests first
-- [ ] `tests/testthat/test-crt_receipt_stac.R`: cases that fail until Phase 2 lands: an input with href and sha256 gives one link with checksum and title; `bytes` gives `file:size`; an input with no href gives no link; a `version_id` input with href gives a link without a checksum; the links come out in input-name order; each new refusal code fires; the file extension is declared for a link alone; and `assets_not_named` and `href_empty` (#65) are refused.
+- [x] `tests/testthat/test-crt_receipt_stac.R`: cases that fail until Phase 2 lands: an input with href and sha256 gives one link with checksum and title; `bytes` gives `file:size`; an input with no href gives no link; a `version_id` input with href gives a link without a checksum; the links come out in input-name order; each new refusal code fires; the file extension is declared for a link alone; and `assets_not_named` and `href_empty` (#65) are refused.
 - [ ] Mutation check: remove the href guard and the order sort, and confirm the tests go red.
 
 ## Phase 2: `crt_receipt_stac()` maps inputs
