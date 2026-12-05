@@ -503,7 +503,9 @@ states <- list(
               `another scheme` = "javascript:alert(1)", `a space` = "https://example.org/a b.jpg",
               `followed by a newline` = "https://example.org/a.jpg\n",
               `upper-case scheme` = "HTTPS://example.org/a.jpg",
-              `no host or path` = "https://", `an s3 URL` = "s3://bucket/thumbs/bc_1234_567.jpg")
+              `no host or path` = "https://", `an s3 URL` = "s3://bucket/thumbs/bc_1234_567.jpg",
+              `credentials before the host` = "https://user:secret@example.org/a.jpg",
+              `an @ in the path` = "https://example.org/thumbs/a@2x.jpg")
 )
 # 2^53 is written with 15 significant digits (digits = NA), so it reaches the file as a
 # smaller, safe integer; the released v1.1.0 parts case keeps it, and the input's bytes,

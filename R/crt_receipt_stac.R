@@ -35,7 +35,9 @@
 #'   `file:size`, deliberately: the digest identifies the bytes (crate#60).
 #' * `links`: each input whose `context.inputs.<name>` records an `href`, as a
 #'   `via` link titled with the input's name (crate#88), in the order of the
-#'   names by code point. The href must be an http, https or s3 URL. It carries `file:checksum`
+#'   names by code point. The href must be an http, https or s3 URL with no credentials
+#'   before the host, and is published verbatim, so it must be the input's public,
+#'   unsigned URL: a signed query cannot be told from any other. It carries `file:checksum`
 #'   (multihash) when `recipe.inputs.<name>` identifies the input by its `sha256`, which
 #'   must then hash exactly the bytes the href serves, and `file:size` when
 #'   `context.inputs.<name>.bytes` records its size. An input with no href, or whose
@@ -193,13 +195,7 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
   cin <- stac_block(context, "inputs", "context.inputs")
   inputs <- NULL
   links <- list()
-  # Code point order is UTF-8 byte order: order each name's UTF-8 bytes. Only a name marked
-  # latin1 is converted; enc2utf8() on one marked unknown rewrites it as "<c3><a9>" text in
-  # a session that is not UTF-8. Marked "bytes", none can stop radix ordering.
-  keys <- as.character(names(cin))
-  lat <- Encoding(keys) == "latin1"
-  keys[lat] <- enc2utf8(keys[lat])
-  Encoding(keys) <- "bytes"
+  keys <- stac_name_bytes(names(cin))
   for (k in order(keys, method = "radix")) {
     name <- names(cin)[k]
     entry <- cin[[k]]
@@ -210,18 +206,21 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
       stac_refuse("input_href_not_string",
                   "{.field context.inputs[{name}].href} is not a non-empty string: {.val {format(href)}}.")
     }
-    # A URL a reader can fetch: http, https or s3, and no space or control character. A
-    # relative href resolves against the item's own location, and a local path, a file: URI
-    # included, names nothing a reader can fetch and publishes the writer's machine.
-    # \\z, not $: in a Perl regex $ also matches before a trailing newline
-    if (!grepl("^(https?|s3)://[^\\x01-\\x20\\x7f]+\\z", href, perl = TRUE)) {
+    # A URL a reader can fetch: http, https or s3, no space or control character, and no
+    # credentials before the host. A relative href resolves against the item's own location,
+    # and a local path, a file: URI included, names nothing a reader can fetch and publishes
+    # the writer's machine. \\z, not $: in a Perl regex $ also matches before a trailing newline
+    if (!grepl("^(https?|s3)://[^\\x01-\\x20\\x7f]+\\z", href, perl = TRUE) ||
+          grepl("^[a-z0-9]+://[^/?#]*@", href)) {
       stac_refuse("input_href_not_url", c(
-        "{.field context.inputs[{name}].href} is not an http, https or s3 URL: {.val {href}}.",
-        "i" = "Record where the input can be fetched, or leave the href out."
+        "{.field context.inputs[{name}].href} is not an http, https or s3 URL without credentials.",
+        "i" = "Record the public URL the input can be fetched from, or leave the href out."
       ))
     }
     if (is.null(inputs)) inputs <- stac_block(recipe, "inputs", "recipe.inputs")
-    at <- match(name, names(inputs))
+    # Matched on the same bytes as the order, so neither the locale nor a name's encoding
+    # mark decides whether an input is found
+    at <- match(keys[k], stac_name_bytes(names(inputs)))
     if (is.na(at) || !nzchar(name)) {
       stac_refuse("input_not_in_recipe", c(
         "{.field context.inputs[{name}]} has an href, and {.field recipe.inputs} has no input {.val {name}}.",
@@ -299,6 +298,17 @@ stac_bytes <- function(x, where, code = "bytes_not_whole") {
   if (!(is.numeric(x) && length(x) == 1L && is.finite(x) && x >= 0 && x == round(x))) {
     stac_refuse(code, "{.field {where}} is not a whole number of bytes: {.val {format(x)}}.")
   }
+  x
+}
+
+# A name's UTF-8 bytes, which order by code point and compare in any locale. Only a name
+# marked latin1 is converted; enc2utf8() on one marked unknown rewrites it as "<c3><a9>"
+# text in a session that is not UTF-8. Marked "bytes", none can stop radix ordering.
+stac_name_bytes <- function(x) {
+  x <- as.character(x)
+  lat <- Encoding(x) == "latin1"
+  x[lat] <- enc2utf8(x[lat])
+  Encoding(x) <- "bytes"
   x
 }
 

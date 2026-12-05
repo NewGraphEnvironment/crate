@@ -194,14 +194,33 @@ test_that("an input the mapping cannot place is refused with its code", {
     x$recipe$recipe_id <- crate:::crt_receipt_recipe_id(x$recipe)
     expect_identical(code(crt_receipt_stac(x)), "input_sha256_not_sha256", info = format(bad))
   }
-  for (bad in c("data/raw/bc_1234.jpg", "/Users/someone/bc_1234.jpg", "C:/photos/bc_1234.jpg", "//host/x.jpg",
-                 "file:///Users/someone/bc_1234.jpg", "javascript:alert(1)", "https://example.org/a b.jpg",
-                 "https://example.org/a.jpg\n", "HTTPS://example.org/a.jpg", "https://")) {
+  not_urls <- c(
+    "data/raw/bc_1234.jpg",
+    "/Users/someone/bc_1234.jpg",
+    "C:/photos/bc_1234.jpg",
+    "//host/x.jpg",
+    "file:///Users/someone/bc_1234.jpg",
+    "javascript:alert(1)",
+    "https://example.org/a b.jpg",
+    "https://example.org/a.jpg\n",
+    "HTTPS://example.org/a.jpg",
+    "https://",
+    "https://user:secret@example.org/a.jpg",
+    "s3://key@bucket/a.tif"
+  )
+  for (bad in not_urls) {
     x <- r
     x$context$inputs$thumbnail$href <- bad
     expect_identical(code(crt_receipt_stac(x)), "input_href_not_url", info = bad)
   }
-  for (ok in c("http://example.org/a.jpg", "s3://bucket/key/a.tif", "https://example.org/\u00e9.jpg")) {
+  urls <- c(
+    "http://example.org/a.jpg",
+    "s3://bucket/key/a.tif",
+    "https://example.org/\u00e9.jpg",
+    "https://example.org/a@2x.jpg",
+    "https://example.org/a.jpg?q=a@b"
+  )
+  for (ok in urls) {
     x <- r
     x$context$inputs$thumbnail$href <- ok
     expect_identical(crt_receipt_stac(x)$links[[1]]$href, ok, info = ok)
@@ -240,6 +259,15 @@ test_that("an input name in a native encoding orders as its UTF-8 bytes", {
   r <- with_input(r, name = "z", href = "https://example.org/z.jpg")
   expect_identical(vapply(crt_receipt_stac(r)$links, `[[`, "", "href"),
                    c("https://example.org/z.jpg", "https://example.org/e.jpg"))
+})
+
+test_that("an input is found in the recipe whatever its name's encoding mark", {
+  # One side read from a file (UTF-8), the other named in memory (unknown), in any locale
+  e <- rawToChar(as.raw(c(0xc3, 0xa9)))
+  r <- crt_receipt_read(wc())
+  r$recipe$inputs[[enc2utf8("\u00e9")]] <- list(sha256 = strrep("b", 64))
+  r$context$inputs <- stats::setNames(list(list(href = "https://example.org/e.jpg")), e)
+  expect_identical(vapply(crt_receipt_stac(r)$links, `[[`, "", "href"), "https://example.org/e.jpg")
 })
 
 test_that("links follow code points, not UTF-16 code units", {
