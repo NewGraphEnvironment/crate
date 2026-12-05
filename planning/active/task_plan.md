@@ -46,9 +46,9 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 1: Install and baseline
 
-- [ ] Install mm 0.2.1 (`pak::pak("NewGraphEnvironment/mm")`), report the version, and run `mm::mm_healthcheck()`
-- [ ] Copy `changesets/`, `raw/`, `agents/`, `rebuilt.txt` and `walk.rds` from the cache to the scratchpad, because the new `read` rewrites `changesets/`
-- [ ] Baseline: `Rscript data-raw/forms_read-history.R write` with the current script and cache. Expect `git status` clean for `tests/testthat/fixtures/forms/` and `data-raw/forms_variants-measured.csv`, and record its geodiff line ("N geodiff versions checked … M rebuilt; 0 disagree")
+- [x] Install mm 0.2.1 (`pak::pak("NewGraphEnvironment/mm")`), report the version, and run `mm::mm_healthcheck()`
+- [x] Copy `changesets/`, `raw/`, `agents/`, `rebuilt.txt` and `walk.rds` from the cache to the scratchpad, because the new `read` rewrites `changesets/`
+- [x] Baseline: `Rscript data-raw/forms_read-history.R write` with the current script and cache. Expect `git status` clean for `tests/testthat/fixtures/forms/` and `data-raw/forms_variants-measured.csv`, and record its geodiff line ("N geodiff versions checked … M rebuilt; 0 disagree")
 
 ## Phase 2: Check mm against the cached history (the issue's check)
 
@@ -62,14 +62,14 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 3: Rewrite the script to read through mm
 
-- [ ] `data-raw/forms_read-history.R`:
+- [x] `data-raw/forms_read-history.R`:
   - the five exported calls become `mm::mm_workspaces()`, `mm_list()`, `mm_history()`, `mm_changeset()` and `mm_file_get()`
   - drop `py_bin`/`py_script`, `raw_changeset()`, `diff_of()` and `fetch_rebuilt()`
   - one fetch path (decision 6)
   - the cache rules (decisions 2–5)
   - the mm floor (decision 7)
-- [ ] Rewrite the header comment (l.12-34) to describe mm, its rebuilt-file check and the single cache, and remove the text about the form-tooling package's refusal
-- [ ] `lintr::lint("data-raw/forms_read-history.R")`: no lint the baseline file lacks (per-line comparison)
+- [x] Rewrite the header comment (l.12-34) to describe mm, its rebuilt-file check and the single cache, and remove the text about the form-tooling package's refusal
+- [x] `lintr::lint("data-raw/forms_read-history.R")`: no lint the baseline file lacks (per-line comparison)
 
 ## Phase 4: Run it
 

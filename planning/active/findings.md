@@ -27,3 +27,14 @@ Each exported call keeps its arguments; only the name changes (`<prefix>_mergin_
 
 | Error | Resolution |
 |-------|------------|
+
+## Baseline (Phase 1, 2026-12-05)
+
+- mm 0.2.1 installed (RemoteSha 26c7d61); `mm::mm_healthcheck()` all green, server version 2026.12.0.
+- The cache, read 2026-11-16, holds 1,106 changesets in the old shape, 357 raw records, 357 agent files, 575 meta files and 274 rebuilt checksums. Its changeset, raw and agent files, `rebuilt.txt` and `walk.rds` are backed up in the session scratchpad before the new `read` rewrites them.
+- `write` with the script at origin/main and the cache as read: `361 geodiff versions checked against their diff (274 rebuilt by the server); 0 disagree`, `wrote 8 measured variants`. The tree stayed clean, so the cache reproduces the committed fixtures and `forms_variants-measured.csv`.
+- The cache's `files/` also holds 204 `.part-wal` and 204 `.part-shm` files. The old rebuilt-file path opened `.part` read-only, which leaves those beside it, and then renamed `.part` away. `fetch_file()` now removes them. The 334 `.gpkg-wal`/`-shm` pairs are what `file_meta()` leaves when it opens a cached file; that is unchanged.
+
+## Lint (Phase 3)
+
+`lintr::lint()` with the repo's `.lintr`: 12 lints on main's copy and 6 on the rewrite, none new by linter and source line.

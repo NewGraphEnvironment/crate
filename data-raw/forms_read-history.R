@@ -9,29 +9,29 @@
 #   Rscript data-raw/forms_read-history.R read    # walk + download; resumable
 #   Rscript data-raw/forms_read-history.R write   # fixtures + measured table
 #
-# Needs the form-tooling package (>= 0.94.0) with Mergin credentials in the environment
+# Needs mm (>= 0.2.0), the R client for Mergin Maps, with its Python stack in
+# place (mm::mm_healthcheck() says) and Mergin credentials in the environment
 # (MERGIN_USERNAME and MERGIN_PASSWORD, or MERGIN_AUTH), and RSQLite.
 #
 # ---------------------------------------------------------------------------
 # What it reads, and where that goes
 #
 # `read` walks every version of every project the account can see
-# (rfp_mergin_history(), rfp_mergin_changeset()), keeps each version of each
-# GeoPackage named for one of the five forms, and fetches each distinct file
-# once (rfp_mergin_file_get(), checksum-verified). It also reads each such
-# version's full record through the form-tooling package's bundled helper script, for two fields
-# rfp_mergin_changeset() does not return yet: which client pushed it
-# (`user_agent`), and, for a GeoPackage pushed as a geodiff, the diff and the
-# rows it inserted and deleted per table (`changesets`). The server rebuilds such
-# a version from its base file and diffs, so the bytes it sends never match the
-# checksum the pushing client computed, and rfp_mergin_file_get() refuses them
-# (an open issue in that package). Those are fetched without the check and accepted only when the
-# version's change for that path is a geodiff and SQLite's integrity check
-# passes; `write` then checks every geodiff version's record count against the
-# rows the server says it inserted and deleted. Everything is cached under
-# `cache_dir`, outside the repository, because it names projects: crate is
-# public, and nothing that identifies a project is committed. A re-run reads the
-# cache and fetches only what is missing.
+# (mm_history(), mm_changeset()), keeps each version of each GeoPackage named
+# for one of the five forms, and fetches each distinct file once
+# (mm_file_get()). A version's changeset also says which client pushed it
+# (its `user_agent`) and, for a GeoPackage pushed as a geodiff, the rows the
+# diff inserted, updated and deleted per table. The server rebuilds such a
+# version from its base file and diffs, so the bytes it sends never match the
+# checksum the pushing client computed. mm_file_get() accepts such a file only
+# when SQLite's integrity check passes and each table the diff touched holds
+# the previous version's rows plus its inserts minus its deletes; this script
+# runs the integrity check again on every file whose bytes differ from the
+# checksum, and `write` checks every geodiff version's record count against
+# its diff. Everything is cached under `cache_dir`, outside the repository,
+# because it names projects: crate is public, and nothing that identifies a
+# project is committed. A re-run reads the cache and fetches only what is
+# missing.
 #
 # `write` decides which column sets are form versions and writes, into the
 # repository, only what carries no project:
@@ -77,6 +77,13 @@
 pkgload::load_all(quiet = TRUE)
 source("data-raw/forms_gpkg-decl.R")
 
+# 0.2.0 is the first mm whose changesets carry the client, the geodiff flag and
+# its summary, and whose helper asks the server MERGIN_URL names.
+if (utils::packageVersion("mm") < "0.2.0") {
+  stop("Needs mm (>= 0.2.0); this library has ", utils::packageVersion("mm"),
+       ". Install it with pak::pak(\"NewGraphEnvironment/mm\").", call. = FALSE)
+}
+
 if (!isTRUE(l10n_info()[["UTF-8"]])) {
   stop("Run in a UTF-8 locale (e.g. LC_ALL=en_US.UTF-8); this session is ",
        Sys.getlocale("LC_CTYPE"), ".", call. = FALSE)
@@ -91,16 +98,13 @@ cache_dir <- Sys.getenv(
   "CRATE_FORMS_HISTORY_CACHE",
   file.path(tools::R_user_dir("crate", "cache"), "forms_history")
 )
-for (d in c("changesets", "raw", "files", "meta", "agents")) {
+for (d in c("changesets", "files", "meta")) {
   dir.create(file.path(cache_dir, d), recursive = TRUE, showWarnings = FALSE)
 }
 
 forms <- c("monitoring_fish_passage", "monitoring_general", "fiss_site", "pscis",
            "monitoring")
 form_re <- sprintf("^(?:[0-9]{4}_)?form_(%s)", paste(forms, collapse = "|"))
-
-py_bin <- rfp:::rfp_mergin_py_bin()
-py_script <- rfp:::rfp_mergin_py_script("mergin_history.py")
 
 
 form_of <- function(path) {
@@ -122,51 +126,28 @@ retry <- function(expr_fn, what) {
 
 safe <- function(x) gsub("[^A-Za-z0-9_.-]", "_", x)
 
-# A version's full record from the server, as the form-tooling package's helper script returns it,
-# cached as JSON. NULL when it cannot be read.
-raw_changeset <- function(p, v) {
-  f <- file.path(cache_dir, "raw", paste0(safe(p), "__", v, ".json"))
-  if (!file.exists(f)) {
-    out <- retry(function() {
-      o <- system2(py_bin, c(shQuote(py_script), "changeset", "--project", shQuote(p),
-                             "--version", shQuote(v)),
-                   stdout = TRUE, stderr = FALSE)
-      if (!is.null(attr(o, "status"))) stop("exit ", attr(o, "status"))
-      jsonlite::fromJSON(paste(o, collapse = ""), simplifyDataFrame = FALSE)
-      o
-    }, paste("raw", p, v))
-    if (inherits(out, "error")) return(NULL)
-    writeLines(out, f)
+# Fetch one form file into the cache. Fetched beside the cache path and moved
+# in only once checked, so a failed download never leaves a file a later run
+# would take as read. A file whose bytes differ from the checksum the pushing
+# client computed is one the server rebuilt from geodiffs: mm_file_get() has
+# checked it, and SQLite's integrity check runs again here before it is kept
+# and its checksum is listed in `rebuilt.txt`.
+fetch_file <- function(r, gpkg) {
+  part <- paste0(gpkg, ".part")
+  # Opening a WAL-mode file creates -wal and -shm beside it.
+  on.exit(unlink(paste0(part, c("", "-wal", "-shm"))))
+  suppressMessages(mm::mm_file_get(r$project, r$path, part, r$version, overwrite = TRUE))
+  rebuilt <- !identical(digest::digest(file = part, algo = "sha1"), r$checksum)
+  if (rebuilt) {
+    con <- DBI::dbConnect(RSQLite::SQLite(), part, flags = RSQLite::SQLITE_RO)
+    ok <- DBI::dbGetQuery(con, "PRAGMA integrity_check")[[1]]
+    DBI::dbDisconnect(con)
+    if (!identical(ok, "ok")) stop("integrity check: ", paste(ok, collapse = "; "))
   }
-  jsonlite::fromJSON(paste(readLines(f), collapse = ""), simplifyDataFrame = FALSE)
-}
-
-# The geodiff a version pushed for one path, or NULL when the path was uploaded
-# whole: list(summary = per-table insert/update/delete).
-diff_of <- function(raw, path) {
-  for (e in raw$changes$updated) {
-    if (identical(e$path, path) && !is.null(e$diff)) {
-      return(list(summary = raw$changesets[[path]]$summary))
-    }
+  if (!file.rename(part, gpkg)) stop("could not move into the cache")
+  if (rebuilt) {
+    cat(r$checksum, "\n", sep = "", file = file.path(cache_dir, "rebuilt.txt"), append = TRUE)
   }
-  NULL
-}
-
-# A file the server rebuilt from geodiffs: fetched without the checksum check,
-# kept only if the change was a geodiff and SQLite finds the file intact.
-fetch_rebuilt <- function(r, gpkg) {
-  raw <- raw_changeset(r$project, r$version)
-  if (is.null(raw)) stop("version record unreadable")
-  if (is.null(diff_of(raw, r$path))) stop("checksum mismatch on a file pushed whole")
-  tmp <- paste0(gpkg, ".part")
-  on.exit(unlink(tmp))
-  suppressMessages(rfp:::rfp_mergin_download_file(r$project, r$path, r$version, tmp))
-  con <- DBI::dbConnect(RSQLite::SQLite(), tmp, flags = RSQLite::SQLITE_RO)
-  ok <- DBI::dbGetQuery(con, "PRAGMA integrity_check")[[1]]
-  DBI::dbDisconnect(con)
-  if (!identical(ok, "ok")) stop("integrity check: ", paste(ok, collapse = "; "))
-  if (!file.rename(tmp, gpkg)) stop("could not move into the cache")
-  cat(r$checksum, "\n", sep = "", file = file.path(cache_dir, "rebuilt.txt"), append = TRUE)
   invisible(gpkg)
 }
 
@@ -228,15 +209,20 @@ reader_version <- function() {
                  algo = "xxhash64")
 }
 
-# A version's server record is cached by project name and version number, and
-# a name does not identify a project: one deleted and created again reuses it.
-# So each cached record carries the version's creation time, and a record whose
-# time is not the history's is fetched again (`read`) or refused (`write`).
+# A version's changeset is cached by project name and version number, and a
+# name does not identify a project: one deleted and created again reuses it.
+# So each cached changeset keeps the time its own record gives the version
+# (mm_changeset()'s `created`), and one whose time is not the history's is
+# fetched again (`read`) or refused (`write`). So is one cached in the shape
+# an older client returned, without the geodiff columns.
 same_time <- function(a, b) {
   identical(format(as.POSIXct(a, tz = "UTC"), "%Y-%m-%dT%H:%M:%S", tz = "UTC"),
             format(as.POSIXct(b, tz = "UTC"), "%Y-%m-%dT%H:%M:%S", tz = "UTC"))
 }
-raw_time <- function(raw) as.POSIXct(raw$created, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC")
+changeset_current <- function(cs, when) {
+  !is.null(cs) && all(c("diff", "geodiff") %in% names(cs)) &&
+    same_time(attr(cs, "created"), when)
+}
 
 meta_current <- function(meta_f, reader = reader_version()) {
   file.exists(meta_f) && identical(attr(readRDS(meta_f), "reader"), reader)
@@ -299,16 +285,16 @@ read_history <- function() {
   # Until this run ends, the history is incomplete: `write` must not trust a
   # previous run's empty failure list.
   writeLines("read in progress or interrupted", file.path(cache_dir, "failures.txt"))
-  ws <- suppressMessages(rfp::rfp_mergin_workspaces())$name
+  ws <- suppressMessages(mm::mm_workspaces())$name
   projects <- unique(unlist(lapply(ws, function(w) {
-    suppressMessages(rfp::rfp_mergin_list(w))$project
+    suppressMessages(mm::mm_list(w))$project
   })))
   message(length(projects), " projects")
   failures <- character(0)
 
   walk <- list()
   for (p in projects) {
-    h <- retry(function() rfp::rfp_mergin_history(p), paste("history", p))
+    h <- retry(function() mm::mm_history(p), paste("history", p))
     if (inherits(h, "error")) {
       failures <- c(failures, paste("history", p))
       next
@@ -317,26 +303,27 @@ read_history <- function() {
       f <- file.path(cache_dir, "changesets", paste0(safe(p), "__", v, ".rds"))
       when <- h$created[h$version == v]
       cs <- if (file.exists(f)) readRDS(f)
-      # A record cached before it carried a time takes the history's: the 357
-      # form-file versions among them were checked against their own server
-      # record's time (2026-11-16), and `write` checks those again every run.
-      if (!is.null(cs) && is.null(attr(cs, "created"))) {
-        attr(cs, "created") <- when
-        saveRDS(cs, f)
-      }
-      if (is.null(cs) || !same_time(attr(cs, "created"), when)) {
-        unlink(file.path(cache_dir, "raw", paste0(safe(p), "__", v, ".json")))
-        cs <- retry(function() rfp::rfp_mergin_changeset(p, v), paste("changeset", p, v))
+      if (!changeset_current(cs, when)) {
+        cs <- retry(function() mm::mm_changeset(p, v), paste("changeset", p, v))
         if (inherits(cs, "error")) {
           failures <- c(failures, paste("changeset", p, v))
           next
         }
-        attr(cs, "created") <- when
+        if (!changeset_current(cs, when)) {
+          message("FAILED changeset ", p, " ", v, ": its record's time is not the history's")
+          failures <- c(failures, paste("changeset time", p, v))
+          next
+        }
         saveRDS(cs, f)
       }
+      # The client that pushed the version, read before the subset below, which
+      # may drop attributes; none given reads as "", which write's client_of()
+      # calls "other".
+      ua <- attr(cs, "user_agent")
       cs <- cs[grepl("[.]gpkg$", cs$path) & !is.na(form_of(cs$path)), ]
       if (nrow(cs)) {
-        cs$created <- h$created[h$version == v]
+        cs$created <- when
+        cs$agent <- if (is.na(ua)) "" else ua
         walk[[length(walk) + 1]] <- cs
       }
     }
@@ -355,23 +342,7 @@ read_history <- function() {
     meta_f <- file.path(cache_dir, "meta", paste0(r$checksum, ".rds"))
     gpkg <- file.path(cache_dir, "files", paste0(r$checksum, ".gpkg"))
     if (!file.exists(gpkg)) {
-      # Fetched beside the cache path and moved in only once checked, so a
-      # failed download never leaves a file a later run would take as read.
-      fetch <- function() {
-        part <- paste0(gpkg, ".part")
-        on.exit(unlink(part))
-        suppressMessages(rfp::rfp_mergin_file_get(r$project, r$path, part, r$version,
-                                                  overwrite = TRUE))
-        if (!file.rename(part, gpkg)) stop("could not move into the cache")
-        gpkg
-      }
-      res <- tryCatch(fetch(), error = function(e) e)
-      if (inherits(res, "error") && grepl("Checksum mismatch", conditionMessage(res))) {
-        res <- retry(function() fetch_rebuilt(r, gpkg),
-                     paste("rebuilt", r$project, r$path, r$version))
-      } else if (inherits(res, "error")) {
-        res <- retry(fetch, paste("file", r$project, r$path, r$version))
-      }
+      res <- retry(function() fetch_file(r, gpkg), paste("file", r$project, r$path, r$version))
       if (inherits(res, "error")) {
         failures <- c(failures, paste("file", r$project, r$path, r$version))
         next
@@ -382,23 +353,6 @@ read_history <- function() {
       saveRDS(structure(file_meta(r$checksum), reader = reader), meta_f)
     }
     if (i %% 25 == 0) message(i, "/", nrow(got), " read")
-  }
-
-  # Every form-file version's full record: which client pushed it, and its
-  # geodiffs, which `write` checks the record counts against.
-  need <- unique(walk[walk$change != "removed", c("project", "version")])
-  message(nrow(need), " versions; reading their records")
-  for (i in seq_len(nrow(need))) {
-    p <- need$project[i]
-    v <- need$version[i]
-    raw <- raw_changeset(p, v)
-    if (is.null(raw)) {
-      failures <- c(failures, paste("raw", p, v))
-      next
-    }
-    writeLines(if (is.null(raw$user_agent)) "" else raw$user_agent,
-               file.path(cache_dir, "agents", paste0(safe(p), "__", v, ".txt")))
-    if (i %% 50 == 0) message(i, "/", nrow(need), " records")
   }
 
   writeLines(failures, file.path(cache_dir, "failures.txt"))
@@ -430,37 +384,34 @@ write_variants <- function() {
          paste(utils::head(failures, 10), collapse = "\n"), call. = FALSE)
   }
   walk <- readRDS(file.path(cache_dir, "walk.rds"))
-  # Every form file and every version record must have been read: a version
-  # with neither would drop out of the table below without a word.
+  if (!all(c("diff", "geodiff", "agent") %in% names(walk))) {
+    stop("walk.rds was read by an older version of this script; re-run `read`.", call. = FALSE)
+  }
+  # Every form file must have been read: a version without one would drop out
+  # of the table below without a word.
   got <- walk[walk$change != "removed", ]
   reader <- reader_version()
   no_meta <- !vapply(file.path(cache_dir, "meta", paste0(got$checksum, ".rds")),
                      meta_current, logical(1), reader = reader)
-  no_raw <- !file.exists(file.path(cache_dir, "raw",
-                                   paste0(safe(got$project), "__", got$version, ".json")))
-  # And each version record is the one the history names, by its time.
-  stale_raw <- !no_raw & !vapply(seq_len(nrow(got)), function(i) {
-    raw <- jsonlite::fromJSON(paste(readLines(file.path(
-      cache_dir, "raw", paste0(safe(got$project[i]), "__", got$version[i], ".json"))),
-      collapse = ""), simplifyDataFrame = FALSE)
-    same_time(raw_time(raw), got$created[i])
+  # And each version's changeset is the one the history names, by its time.
+  ver <- unique(got[, c("project", "version", "created")])
+  stale <- !vapply(seq_len(nrow(ver)), function(i) {
+    f <- file.path(cache_dir, "changesets", paste0(safe(ver$project[i]), "__", ver$version[i], ".rds"))
+    file.exists(f) && changeset_current(readRDS(f), ver$created[i])
   }, logical(1))
-  if (any(stale_raw)) {
-    stop(sum(stale_raw), " version records are not the versions the history names ",
-         "(a project re-created under its name?); delete them and re-run `read`.",
+  if (any(stale)) {
+    stop(sum(stale), " changesets are missing or not the versions the history names ",
+         "(a project re-created under its name?); re-run `read`.", call. = FALSE)
+  }
+  if (any(no_meta)) {
+    stop(sum(no_meta), " form files are not read, or were read by other code; re-run `read`.",
          call. = FALSE)
   }
-  if (any(no_meta | no_raw)) {
-    stop(sum(no_meta), " form files (unread, or read by other code) and ", sum(no_raw),
-         " version records are not read; ",
-         "re-run `read`.", call. = FALSE)
-  }
   vt <- versions_table(walk)
-  af <- file.path(cache_dir, "agents", paste0(safe(vt$project), "__", vt$version, ".txt"))
-  vt$agent <- vapply(af, function(f) if (file.exists(f)) readLines(f, n = 1) else NA_character_,
-                     character(1), USE.NAMES = FALSE)
+  key_of <- function(x) paste(x$project, x$version, x$path, sep = "\r")
+  wi <- match(key_of(vt), key_of(walk))
+  vt$agent <- walk$agent[wi]
   vt$client <- client_of(vt$agent)
-  if (any(vt$grew & is.na(vt$client))) stop("A version with growth has no client read; re-run `read`.")
 
   # A version pushed as a geodiff must hold exactly the records its diff says:
   # the count before it, plus the rows inserted, minus the rows deleted. This is
@@ -468,11 +419,10 @@ write_variants <- function() {
   prev_n <- ave(vt$n, vt$chain, FUN = function(y) c(NA, utils::head(y, -1)))
   vt$diff_ok <- NA
   for (i in which(vt$change == "updated" & !is.na(prev_n))) {
-    raw <- raw_changeset(vt$project[i], vt$version[i])
-    d <- diff_of(raw, vt$path[i])
-    if (is.null(d)) next
-    s <- Filter(function(x) identical(x$table, vt$table[i]), d$summary)
-    delta <- if (length(s)) s[[1]]$insert - s[[1]]$delete else 0
+    if (!isTRUE(walk$diff[wi[i]])) next
+    s <- walk$geodiff[[wi[i]]]
+    k <- if (is.null(s)) integer(0) else which(s$table == vt$table[i])
+    delta <- if (length(k)) s$insert[k[1]] - s$delete[k[1]] else 0
     vt$diff_ok[i] <- vt$n[i] - prev_n[i] == delta
   }
   rb <- file.path(cache_dir, "rebuilt.txt")
