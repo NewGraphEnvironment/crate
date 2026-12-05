@@ -14,7 +14,7 @@ Owner forks: 0
 | Assumption 2 | The time parsing is equivalent on the cached data. | Agreed, no change. |
 | Assumption 3 | The `NA`→`""` and no-summary parity rests on reading the code. Phase 2 cannot exercise either branch. | Agreed. Phase 2 is not cited as evidence for them. |
 | Assumption 4 | The server may not rebuild files byte-for-byte the same. | If Phase 2 finds a sha1 difference, the two files are compared by `file_meta()` (fingerprint, record count, row hashes) before anything is called a mismatch. |
-| Assumption 5 | The changeset checksum and the listing checksum agree, except where one is NA. | Agreed. NA is covered by Gap 3. |
+| Assumption 5 | The changeset checksum and the listing checksum agree, except where one is NA. | Agreed. An NA *changeset* checksum is covered by Gap 3. Corrected by code-check round 1: where the *listing* has no checksum, mm runs no check at all, so the script now refuses a file pushed whole whose bytes differ. |
 | Assumption 6 | `rbind` works. | Agreed; probed too. |
 | Scope | Decision 3 goes beyond the issue. The `-wal`/`-shm` cleanup is not in the plan. | Both are named in the PR body. |
 | Acceptance 1 | "Unchanged, or traced to later versions" cannot fail. | Folded: Phase 4 compares the new `versions.rds`, restricted to the baseline's `(project, path, version, table)` keys, with the baseline on `client`, `diff_ok`, `grew` and `new_records`. |

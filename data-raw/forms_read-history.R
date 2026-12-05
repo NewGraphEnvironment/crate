@@ -23,12 +23,14 @@
 # (its `user_agent`) and, for a GeoPackage pushed as a geodiff, the rows the
 # diff inserted, updated and deleted per table. The server rebuilds such a
 # version from its base file and diffs, so the bytes it sends never match the
-# checksum the pushing client computed. mm_file_get() accepts such a file only
-# when SQLite's integrity check passes and each table the diff touched holds
-# the previous version's rows plus its inserts minus its deletes; this script
-# runs the integrity check again on every file whose bytes differ from the
-# checksum, and `write` checks every geodiff version's record count against
-# its diff. Everything is cached under `cache_dir`, outside the repository,
+# checksum the pushing client computed. Where the server's file listing
+# carries a checksum, mm_file_get() accepts such a file only when SQLite's
+# integrity check passes and each table the diff touched holds the previous
+# version's rows plus its inserts minus its deletes; where it carries none, mm
+# checks nothing. So this script refuses a file pushed whole whose bytes differ
+# from its changeset's checksum, runs the integrity check itself on every file
+# whose bytes differ, and `write` checks every geodiff version's record count
+# against its diff. Everything is cached under `cache_dir`, outside the repository,
 # because it names projects: crate is public, and nothing that identifies a
 # project is committed. A re-run reads the cache and fetches only what is
 # missing.
@@ -130,9 +132,10 @@ safe <- function(x) gsub("[^A-Za-z0-9_.-]", "_", x)
 # Fetch one form file into the cache. Fetched beside the cache path and moved
 # in only once checked, so a failed download never leaves a file a later run
 # would take as read. A file whose bytes differ from the checksum the pushing
-# client computed is one the server rebuilt from geodiffs: mm_file_get() has
-# checked it, and SQLite's integrity check runs again here before it is kept
-# and its checksum is listed in `rebuilt.txt`.
+# client computed is one the server rebuilt from geodiffs. mm_file_get() has
+# checked it only if the server's listing carried a checksum (below), so
+# SQLite's integrity check runs here either way before it is kept and its
+# checksum is listed in `rebuilt.txt`.
 fetch_file <- function(r, gpkg) {
   part <- paste0(gpkg, ".part")
   # Opening a WAL-mode file creates -wal and -shm beside it.
