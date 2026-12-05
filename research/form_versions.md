@@ -69,9 +69,10 @@ same.
 
 ## How each fact was checked
 
-- **Files the server rebuilt.** A version pushed as a geodiff is rebuilt by the server from its
-  base file and diffs, so its bytes never match the checksum the pushing client computed: 274
-  of the 575 files. Where the server's file listing carries a checksum, as it did for all 274
+- **Files the server rebuilt.** The server can rebuild a version pushed as a geodiff from its
+  base file and diffs, and then its bytes do not match the checksum the pushing client
+  computed: 274 of the 575 files, all at geodiff versions. The other 87 geodiff versions came
+  back with matching bytes. Where the server's file listing carries a checksum, as it did for all 274
   (the client the first read used refused each of them on it), `mm::mm_file_get()` accepts such
   a file only when the version's change for that path is a geodiff, SQLite's integrity check
   passes, and each table the diff touched holds the previous version's rows plus its inserts

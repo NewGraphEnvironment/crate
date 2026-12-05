@@ -21,9 +21,9 @@
 # for one of the five forms, and fetches each distinct file once
 # (mm_file_get()). A version's changeset also says which client pushed it
 # (its `user_agent`) and, for a GeoPackage pushed as a geodiff, the rows the
-# diff inserted, updated and deleted per table. The server rebuilds such a
-# version from its base file and diffs, so the bytes it sends never match the
-# checksum the pushing client computed. Where the server's file listing
+# diff inserted, updated and deleted per table. The server may rebuild such a
+# version from its base file and diffs, and then the bytes it sends do not
+# match the checksum the pushing client computed. Where the server's file listing
 # carries a checksum, mm_file_get() accepts such a file only when SQLite's
 # integrity check passes and each table the diff touched holds the previous
 # version's rows plus its inserts minus its deletes; where it carries none, mm
@@ -131,11 +131,12 @@ safe <- function(x) gsub("[^A-Za-z0-9_.-]", "_", x)
 
 # Fetch one form file into the cache. Fetched beside the cache path and moved
 # in only once checked, so a failed download never leaves a file a later run
-# would take as read. A file whose bytes differ from the checksum the pushing
-# client computed is one the server rebuilt from geodiffs. mm_file_get() has
-# checked it only if the server's listing carried a checksum (below), so
-# SQLite's integrity check runs here either way before it is kept and its
-# checksum is listed in `rebuilt.txt`.
+# would take as read. A file pushed as a geodiff whose bytes differ from the
+# checksum the pushing client computed is one the server rebuilt; a file
+# pushed whole whose bytes differ is refused. mm_file_get() has checked a
+# rebuilt file only if the server's listing carried a checksum, so SQLite's
+# integrity check runs here either way before it is kept and its checksum is
+# listed in `rebuilt.txt`.
 fetch_file <- function(r, gpkg) {
   part <- paste0(gpkg, ".part")
   # Opening a WAL-mode file creates -wal and -shm beside it.
