@@ -34,9 +34,10 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 2. **One changeset cache, in mm's shape.** `changesets/*.rds` holds `mm_changeset()`'s output. A cached record without the `diff` column (the old shape) is fetched again, once: 1,106 calls. `raw/` and `agents/` are no longer read or written. Keeping two caches for one record would be the accretion `CLAUDE.md` warns against.
 3. **A record's time is its own.** The cache keeps mm's `created` attribute, the record's own time, instead of overwriting it with the history's.
    - `read` fetches again when that time differs from the history's, and a record that still differs after the refetch is a failure.
+   - This applies to every version, not only the 357 with a form file, which were the only ones checked before (plan review, Assumption 1). Phase 4's `read` measures it.
    - `write` refuses any cached record whose time is not the history's. This replaces the `raw/` stale check, and the migration branch at l.320-326 goes.
 4. **A missing client string reads as `""`.** mm returns `NA` when the server gave no `user_agent`. The script maps it to `""`, so `client_of()` still says `"other"`, as before. Today `NA` means "never read", which `write` refuses.
-5. **The geodiff check reads the walk.** `walk` carries the `diff` and `geodiff` columns of each form-file row, and `write` takes the summary from there instead of from `raw/`. A diff with no summary still counts as delta 0, as now.
+5. **The geodiff check reads the walk.** `walk` carries the `diff` and `geodiff` columns of each form-file row, and `write` takes the summary from there instead of from `raw/`. A diff with no summary still counts as delta 0 for a file whose bytes matched. mm refuses to fetch a *rebuilt* file whose diff has no summary, where the old path accepted it on the integrity check alone: intended, and no cached diff lacks one (plan review, Gap 2).
 6. **One fetch path.** The script fetches to `.part` with `mm::mm_file_get(version =, overwrite = TRUE)`.
    - If the file's sha1 differs from the listing checksum, the server rebuilt it. The script then runs its own `PRAGMA integrity_check` (the issue keeps it) and appends the checksum to `rebuilt.txt`, so `write`'s rebuilt count still works.
    - `fetch_rebuilt()` and the `"Checksum mismatch"` branch go.
@@ -68,15 +69,17 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
   - one fetch path (decision 6)
   - the cache rules (decisions 2–5)
   - the mm floor (decision 7)
+- [x] Folded from the plan review: `read` lists a form file with no checksum as a failure (mm returns NA where the old client errored), and `write` stops on a walk row it cannot match
 - [x] Rewrite the header comment (l.12-34) to describe mm, its rebuilt-file check and the single cache, and remove the text about the form-tooling package's refusal
 - [x] `lintr::lint("data-raw/forms_read-history.R")`: no lint the baseline file lacks (per-line comparison)
 
 ## Phase 4: Run it
 
-- [ ] `read`, timed with `date -u`: 0 failures, every changeset in mm's shape
+- [ ] Only after Phase 2's counts are in: `read`, timed with `date -u`: 0 failures, every changeset in mm's shape. Record how many form-file versions were created after 2026-11-16
 - [ ] `write`:
   - the fixtures and `forms_variants-measured.csv` are unchanged from the committed copies, or each difference is traced to a version created after 2026-11-16 (named by count and month, never by project)
-  - the geodiff line is consistent with Phase 1's: the same checked/rebuilt counts, or the counts grown by the new versions, and 0 disagree
+  - the geodiff line: 0 disagree, and the checked and rebuilt counts grown from 361 and 274 by no more than the number of new form-file versions
+  - the new `versions.rds`, restricted to the baseline's `(project, path, version, table)` keys, matches the backed-up baseline on `client`, `diff_ok`, `grew` and `new_records` (plan review, Acceptance 1)
 - [ ] `grep -c` that the script has no `<prefix>_mergin_` call of the form-tooling package and no `:::`
 
 ## Phase 5: Research note

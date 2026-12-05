@@ -334,6 +334,11 @@ read_history <- function() {
   saveRDS(walk, file.path(cache_dir, "walk.rds"))
 
   got <- walk[walk$change != "removed", ]
+  # A file is cached by its checksum, and mm gives NA where the server sent
+  # none: such a file has no key to cache it under and nothing to verify it by.
+  no_sum <- is.na(got$checksum) | !nzchar(got$checksum)
+  failures <- c(failures, paste("no checksum", got$project, got$path, got$version)[no_sum])
+  got <- got[!no_sum, ]
   got <- got[!duplicated(got$checksum), ]
   message(nrow(got), " distinct form files to read")
   reader <- reader_version()
@@ -410,6 +415,7 @@ write_variants <- function() {
   vt <- versions_table(walk)
   key_of <- function(x) paste(x$project, x$version, x$path, sep = "\r")
   wi <- match(key_of(vt), key_of(walk))
+  if (anyNA(wi)) stop("A version is missing from walk.rds; re-run `read`.", call. = FALSE)
   vt$agent <- walk$agent[wi]
   vt$client <- client_of(vt$agent)
 
