@@ -1,5 +1,24 @@
 # Changelog
 
+## crate 0.25.0 (2026-12-05)
+
+- Receipt mapping v1.2.0: where an input was fetched goes in
+  `context.inputs.<name>.href`, and its size in
+  `context.inputs.<name>.bytes`, both context and never identity.
+  [`crt_receipt_stac()`](https://newgraphenvironment.github.io/crate/reference/crt_receipt_stac.md)
+  publishes each input that has an `href` as an item link with rel
+  `via`, carrying `file:checksum` when the recipe identifies the input
+  by its `sha256` and `file:size` when its bytes are recorded, so a STAC
+  client sees an item’s source without opening the receipt. An `href`
+  must be a public `http`, `https` or `s3` URL; the form and the
+  register are unchanged
+  ([\#88](https://github.com/NewGraphEnvironment/crate/issues/88)).
+- The two refusal codes
+  [`crt_receipt_stac()`](https://newgraphenvironment.github.io/crate/reference/crt_receipt_stac.md)
+  raises for a malformed `assets` argument, `assets_not_named` and
+  `href_empty`, are in mapping v1.2.0’s code table and `stac.json`
+  ([\#65](https://github.com/NewGraphEnvironment/crate/issues/65)).
+
 ## crate 0.24.0 (2026-12-03)
 
 - A `schema_only` entry for the per-segment catchment traits wet

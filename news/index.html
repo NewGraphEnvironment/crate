@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">crate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.24.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.25.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,11 @@
       <small>Source: <a href="https://github.com/NewGraphEnvironment/crate/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.25.0" id="crate-0250-2026-12-05">crate 0.25.0 (2026-12-05)<a class="anchor" aria-label="anchor" href="#crate-0250-2026-12-05"></a></h2>
+<ul><li>Receipt mapping v1.2.0: where an input was fetched goes in <code>context.inputs.&lt;name&gt;.href</code>, and its size in <code>context.inputs.&lt;name&gt;.bytes</code>, both context and never identity. <code><a href="../reference/crt_receipt_stac.html">crt_receipt_stac()</a></code> publishes each input that has an <code>href</code> as an item link with rel <code>via</code>, carrying <code>file:checksum</code> when the recipe identifies the input by its <code>sha256</code> and <code>file:size</code> when its bytes are recorded, so a STAC client sees an item’s source without opening the receipt. An <code>href</code> must be a public <code>http</code>, <code>https</code> or <code>s3</code> URL; the form and the register are unchanged (<a href="https://github.com/NewGraphEnvironment/crate/issues/88" class="external-link">#88</a>).</li>
+<li>The two refusal codes <code><a href="../reference/crt_receipt_stac.html">crt_receipt_stac()</a></code> raises for a malformed <code>assets</code> argument, <code>assets_not_named</code> and <code>href_empty</code>, are in mapping v1.2.0’s code table and <code>stac.json</code> (<a href="https://github.com/NewGraphEnvironment/crate/issues/65" class="external-link">#65</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.24.0" id="crate-0240-2026-12-03">crate 0.24.0 (2026-12-03)<a class="anchor" aria-label="anchor" href="#crate-0240-2026-12-03"></a></h2>
 <ul><li>A <code>schema_only</code> entry for the per-segment catchment traits wet publishes (NewGraphEnvironment/wet#249): <code>nge/catchment/fwa/v1/segment_traits</code>, one row per Freshwater Atlas segment with the eight traits wet’s whole-station temperature baseline reads at its stations (upstream means of elevation, easting, northing, the 50 % snowmelt day and peak snow water equivalent; log upstream area; glacier and lake cover), the fundamental watershed they are read at, a <code>trait_status</code> saying whether they are the segment’s own, and the segment’s midpoint. What it bends in the dataset-ID rule, a dataset with no time step, is in <code>decisions/nge/20261203_catchment_traits_fwa.md</code> (<a href="https://github.com/NewGraphEnvironment/crate/issues/85" class="external-link">#85</a>).</li>
