@@ -31,3 +31,12 @@ Related: #80 (a file made from several photos has no way to name them) is the sa
 
 | Error | Resolution |
 |-------|------------|
+
+## /code-check enumeration (2026-12-05, after round 3)
+
+Mechanism (round 3): the vectors and the Python crosscheck read one JSON value the same way, so whatever R does outside that value (encoding marks, the session locale, in-memory state) is invisible to both. The candidate set by construction: every operation the link code applies to an input name, on every combination that state can take.
+
+- Operations on a name in `crt_receipt_stac()`: the order (`order()` on `stac_name_bytes()`), the recipe lookup (`match()` on `stac_name_bytes()` both sides), and the positional reads `cin[[k]]` and `inputs[[at]]`. Nothing else reads a name; the refusal messages interpolate it only as text.
+- States: the context's name and the recipe's name each marked UTF-8, unknown (UTF-8 bytes) or latin1, under `en_US.UTF-8` and `C`: 3 × 3 × 2 = 18, over six names (ASCII, é, decomposed e + U+0301, U+FF21, an astral emoji, A), latin1 where representable.
+- Result (`planning/active/enum/names_marks_locales.R`): 18 of 18 give code-point order and find every input. A first probe built names with `paste0()` and round-tripped them through `jsonlite::write_json()`; under C both translate through the native encoding, which produced 3 apparent differences belonging to the probe, not the code.
+- The href guards under C: `test-crt_receipt_stac.R`'s accepted and refused hrefs (a non-ASCII path included) pass under `LC_ALL=C` and UTF-8.
