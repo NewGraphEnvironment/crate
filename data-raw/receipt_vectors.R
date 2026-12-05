@@ -402,6 +402,19 @@ empty_asset_key <- function(case) {
   names(case$assets)[names(case$assets) == ""] <- "__crate_empty_key__"
   case
 }
+# An href under a name the recipe lacks; a digest kept as a string; a receipt whose inputs no
+# link reads (recipe.inputs malformed, bytes malformed, no href); an href under ""
+not_in_recipe <- b1i
+not_in_recipe$recipe$inputs$thumbnail <- NULL
+not_in_recipe <- rehash(not_in_recipe)
+string_entry <- b1i
+string_entry$context$inputs$evidence_md5 <- "a;b;c"
+unlinked <- b1
+unlinked$recipe$inputs <- "x"
+unlinked$context$inputs <- list(thumbnail = list(bytes = 1.5))
+unlinked <- rehash(unlinked)
+empty_name <- b1
+empty_name$context$inputs <- stats::setNames(list(list(href = thumb_href)), "")
 all_parts <- list(access = "access_check.csv", visits_link = "visits_link.csv",
                   visits_species = "visits_species.csv", walks = "walks.csv")
 stac <- list(
@@ -440,15 +453,11 @@ stac <- list(
             with_input(with_input(with_input(b1, "b", "https://example.org/b.jpg"), "a", "https://example.org/a.jpg"),
                        "Z", "https://example.org/Z.jpg")),
   stac_case("an input's link beside every part and the receipt asset", b1i, all_parts, "receipt", b1_sha256),
-  stac_case("an href whose name the recipe's inputs lack is refused",
-            rehash(local({ r <- b1i; r$recipe$inputs$thumbnail <- NULL; r })), error = "input_not_in_recipe"),
+  stac_case("an href whose name the recipe's inputs lack is refused", not_in_recipe, error = "input_not_in_recipe"),
   # context.inputs is open: an entry that is not an object records no href, so is not linked
-  stac_case("an input entry that is not an object is not linked",
-            local({ r <- b1i; r$context$inputs$evidence_md5 <- "a;b;c"; r })),
-  stac_case("recipe.inputs is read only for a linked input, and bytes only beside an href",
-            rehash(local({ r <- b1; r$recipe$inputs <- "x"; r$context$inputs <- list(thumbnail = list(bytes = 1.5)); r }))),
-  empty_input_key(stac_case("an href under an empty input name is refused",
-                            local({ r <- b1; r$context$inputs <- stats::setNames(list(list(href = thumb_href)), ""); r }),
+  stac_case("an input entry that is not an object is not linked", string_entry),
+  stac_case("recipe.inputs is read only for a linked input, and bytes only beside an href", unlinked),
+  empty_input_key(stac_case("an href under an empty input name is refused", empty_name,
                             error = "input_not_in_recipe")),
   stac_case("links follow code points, not UTF-16 code units",
             with_input(with_input(with_input(b1, "\U0001F600", "https://example.org/emoji.jpg"),
@@ -490,8 +499,16 @@ states <- list(
   form = list(absent = NULL, null = json_null, `another form` = "2.0.0", `a number` = 1L, empty = ""),
   href = list(absent = NULL, null = json_null, `a number` = 1L, true = TRUE, empty = "", `an array` = list("x"),
               `a relative path` = "thumbs/bc_1234_567.jpg", `a local path` = "/Users/someone/bc_1234_567.jpg",
-              `a drive letter` = "C:/thumbs/bc_1234_567.jpg")
+              `a drive letter` = "C:/thumbs/bc_1234_567.jpg", `a file URI` = "file:///Users/someone/bc_1234_567.jpg",
+              `another scheme` = "javascript:alert(1)", `a space` = "https://example.org/a b.jpg",
+              `followed by a newline` = "https://example.org/a.jpg\n",
+              `upper-case scheme` = "HTTPS://example.org/a.jpg",
+              `no host or path` = "https://", `an s3 URL` = "s3://bucket/thumbs/bc_1234_567.jpg")
 )
+# 2^53 is written with 15 significant digits (digits = NA), so it reaches the file as a
+# smaller, safe integer; the released v1.1.0 parts case keeps it, and the input's bytes,
+# new in v1.2.0, leave it out rather than claim a value no file holds
+states$bytes_input <- states$bytes[names(states$bytes) != "2^53"]
 walks <- list(walks = "walks.csv")
 paths <- list(
   list(c("output"), "object", NULL), list(c("output", "receipt_version"), "form", NULL),
@@ -508,7 +525,7 @@ paths <- list(
   list(c("recipe", "inputs", "thumbnail", "sha256"), "sha256", NULL, b1i),
   list(c("context", "inputs"), "object", NULL, b1i), list(c("context", "inputs", "thumbnail"), "object", NULL, b1i),
   list(c("context", "inputs", "thumbnail", "href"), "href", NULL, b1i),
-  list(c("context", "inputs", "thumbnail", "bytes"), "bytes", NULL, b1i)
+  list(c("context", "inputs", "thumbnail", "bytes"), "bytes_input", NULL, b1i)
 )
 # The way a path is named in a case: result.parts[walks.csv].sha256
 path_label <- function(path) {

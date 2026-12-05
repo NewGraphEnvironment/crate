@@ -89,7 +89,7 @@ The vignette carries this through with a synthetic copy of the four tables, so i
 | `session` | string or null | a session or operator note |
 | `toolchain` | object, keyed by tool | third-party versions: `R`, `GDAL`, `terra`, `arrow`, `Python` |
 | `lockfile_sha256` | 64 hex or null | the sha256 of `renv.lock` (or another lockfile) |
-| `inputs` | object, keyed by input name | each input's own result (its fingerprint or sha256), for reporting; and, for an input that can be fetched, `href` (an absolute URI) and `bytes`, which an item links (#88) |
+| `inputs` | object, keyed by input name | each input's own result (its fingerprint or sha256), for reporting; and, for an input that can be fetched, `href` (an http, https or s3 URL) and `bytes`, which an item links (#88) |
 | `legacy` | object, optional | in a migrated receipt, the older record's fields with no receipt key, verbatim |
 
 ## Decisions

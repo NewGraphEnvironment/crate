@@ -70,7 +70,7 @@ Never from a part, since a receipt is not one of its own parts, and with no
 \code{file:size}, deliberately: the digest identifies the bytes (crate#60).
 \item \code{links}: each input whose \verb{context.inputs.<name>} records an \code{href}, as a
 \code{via} link titled with the input's name (crate#88), in the order of the
-names by code point. The href must be an absolute URI. It carries \code{file:checksum}
+names by code point. The href must be an http, https or s3 URL. It carries \code{file:checksum}
 (multihash) when \verb{recipe.inputs.<name>} identifies the input by its \code{sha256}, which
 must then hash exactly the bytes the href serves, and \code{file:size} when
 \verb{context.inputs.<name>.bytes} records its size. An input with no href, or whose

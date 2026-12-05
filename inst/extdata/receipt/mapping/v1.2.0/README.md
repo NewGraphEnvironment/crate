@@ -44,7 +44,7 @@ error}`.
 | `part_sha256_not_sha256` | that part's `sha256` not exactly 64 lower-case hex digits |
 | `bytes_not_whole` | that part's `bytes` not a whole number of at least 0 |
 | `input_href_not_string` | a `context.inputs` entry's `href` present and not null, and not a non-empty string |
-| `input_href_not_absolute` | that `href` not an absolute URI: it must start with a scheme of two or more characters and a colon (`[A-Za-z][A-Za-z0-9+.-]+:`), so a relative path, a local path and a drive letter are refused |
+| `input_href_not_url` | that `href` not a URL a reader can fetch: it must start `http://`, `https://` or `s3://`, in lower case, and go on with one or more characters, none an ASCII space or control character (U+0000 to U+0020, U+007F), to the end of the string. So a relative path, a local path, a `file:` URI and a trailing newline are refused |
 | `input_not_in_recipe` | a `context.inputs` entry with an `href` whose name `recipe.inputs` lacks, the empty name included: a link names an input of the recipe |
 | `input_sha256_not_sha256` | a linked input's `recipe.inputs.<name>.sha256`, present, not exactly 64 lower-case hex digits |
 | `input_bytes_not_whole` | a linked input's `context.inputs.<name>.bytes`, present and not null, not a whole number of at least 0 |
@@ -69,7 +69,7 @@ What is read, in this order, for each name of `context.inputs` (itself an object
 the entry, which when it is not an object records no href and is skipped, since `context.inputs`
 is open and a writer may keep a digest there as a string; its `href`, which when missing or `null`
 leaves the entry unlinked and the rest of it unread (its `bytes` included); the `href`'s type, then
-its scheme; `recipe.inputs`, read only now, for a linked input, and its entry for the name, both
+whether it is a URL; `recipe.inputs`, read only now, for a linked input, and its entry for the name, both
 objects or refused; that entry's `sha256` when the key is present, where `null` is refused like any
 other value that is not a SHA-256, since it is identity (a `null` `href` or `bytes` is read as
 absent); and `bytes`. The `sha256` names exactly the bytes the `href` serves. The URL is context,

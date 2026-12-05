@@ -194,10 +194,17 @@ test_that("an input the mapping cannot place is refused with its code", {
     x$recipe$recipe_id <- crate:::crt_receipt_recipe_id(x$recipe)
     expect_identical(code(crt_receipt_stac(x)), "input_sha256_not_sha256", info = format(bad))
   }
-  for (bad in c("data/raw/bc_1234.jpg", "/Users/someone/bc_1234.jpg", "C:/photos/bc_1234.jpg", "//host/x.jpg")) {
+  for (bad in c("data/raw/bc_1234.jpg", "/Users/someone/bc_1234.jpg", "C:/photos/bc_1234.jpg", "//host/x.jpg",
+                 "file:///Users/someone/bc_1234.jpg", "javascript:alert(1)", "https://example.org/a b.jpg",
+                 "https://example.org/a.jpg\n", "HTTPS://example.org/a.jpg", "https://")) {
     x <- r
     x$context$inputs$thumbnail$href <- bad
-    expect_identical(code(crt_receipt_stac(x)), "input_href_not_absolute", info = bad)
+    expect_identical(code(crt_receipt_stac(x)), "input_href_not_url", info = bad)
+  }
+  for (ok in c("http://example.org/a.jpg", "s3://bucket/key/a.tif", "https://example.org/\u00e9.jpg")) {
+    x <- r
+    x$context$inputs$thumbnail$href <- ok
+    expect_identical(crt_receipt_stac(x)$links[[1]]$href, ok, info = ok)
   }
   for (path in list(c("context", "inputs"), c("recipe", "inputs"), c("recipe", "inputs", "thumbnail"))) {
     x <- r
@@ -224,6 +231,15 @@ test_that("an href under an empty input name is refused, never read as null", {
   r <- crt_receipt_read(wc())
   r$context$inputs <- stats::setNames(list(list(href = thumb_href)), "")
   expect_identical(code(crt_receipt_stac(r)), "input_not_in_recipe")
+})
+
+test_that("an input name in a native encoding orders as its UTF-8 bytes", {
+  # A name read from a file name is marked unknown, which radix ordering refuses as is
+  e <- rawToChar(as.raw(c(0xc3, 0xa9)))
+  r <- with_input(crt_receipt_read(wc()), name = e, href = "https://example.org/e.jpg")
+  r <- with_input(r, name = "z", href = "https://example.org/z.jpg")
+  expect_identical(vapply(crt_receipt_stac(r)$links, `[[`, "", "href"),
+                   c("https://example.org/z.jpg", "https://example.org/e.jpg"))
 })
 
 test_that("links follow code points, not UTF-16 code units", {

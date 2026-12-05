@@ -35,7 +35,7 @@
 #'   `file:size`, deliberately: the digest identifies the bytes (crate#60).
 #' * `links`: each input whose `context.inputs.<name>` records an `href`, as a
 #'   `via` link titled with the input's name (crate#88), in the order of the
-#'   names by code point. The href must be an absolute URI. It carries `file:checksum`
+#'   names by code point. The href must be an http, https or s3 URL. It carries `file:checksum`
 #'   (multihash) when `recipe.inputs.<name>` identifies the input by its `sha256`, which
 #'   must then hash exactly the bytes the href serves, and `file:size` when
 #'   `context.inputs.<name>.bytes` records its size. An input with no href, or whose
@@ -193,7 +193,11 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
   cin <- stac_block(context, "inputs", "context.inputs")
   inputs <- NULL
   links <- list()
-  for (k in order(as.character(names(cin)), method = "radix")) {
+  # Code point order is UTF-8 byte order: put each name in UTF-8, then order its bytes, so a
+  # name marked latin1 or unknown neither sorts by its own bytes nor stops radix ordering
+  keys <- enc2utf8(as.character(names(cin)))
+  Encoding(keys) <- "bytes"
+  for (k in order(keys, method = "radix")) {
     name <- names(cin)[k]
     entry <- cin[[k]]
     if (!stac_is_object(entry)) next
@@ -203,12 +207,14 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
       stac_refuse("input_href_not_string",
                   "{.field context.inputs[{name}].href} is not a non-empty string: {.val {format(href)}}.")
     }
-    # An absolute URI: a relative href resolves against the item's own location, and a
-    # local path (a drive letter is one character) names nothing a reader can fetch
-    if (!grepl("^[A-Za-z][A-Za-z0-9+.-]+:", href)) {
-      stac_refuse("input_href_not_absolute", c(
-        "{.field context.inputs[{name}].href} is not an absolute URI: {.val {href}}.",
-        "i" = "Record where the input can be fetched, scheme and all, or leave the href out."
+    # A URL a reader can fetch: http, https or s3, and no space or control character. A
+    # relative href resolves against the item's own location, and a local path, a file: URI
+    # included, names nothing a reader can fetch and publishes the writer's machine.
+    # \\z, not $: in a Perl regex $ also matches before a trailing newline
+    if (!grepl("^(https?|s3)://[^\\x01-\\x20\\x7f]+\\z", href, perl = TRUE)) {
+      stac_refuse("input_href_not_url", c(
+        "{.field context.inputs[{name}].href} is not an http, https or s3 URL: {.val {href}}.",
+        "i" = "Record where the input can be fetched, or leave the href out."
       ))
     }
     if (is.null(inputs)) inputs <- stac_block(recipe, "inputs", "recipe.inputs")

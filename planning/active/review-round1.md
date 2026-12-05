@@ -1,0 +1,33 @@
+# Code-check round 1, branch 88 (origin/main 733f871...HEAD 3bca24b)
+
+## Checklist read
+
+- `code-check-python.md`: in full.
+- `code-check.md`: the prose of every H3 under `## Mechanisms` (14, table rows and evidence skipped); from the standalone rules, "Percent-encode a URL at construction, not at consumption". Other standalone and Security headings not read (about 25).
+- `code-check-r.md`: "`sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent"; "jsonlite writes an empty name as the element's position"; "`$` on a list partial-matches, so a longer sibling key answers for a missing one"; "A `data-raw/` script must load the source tree, not the installed package"; "`nzchar(NA)` is TRUE — non-empty checks silently pass NA". The rest not read (about 120 headings).
+- `code-check-shell.md`, `code-check-spatial.md`: no heading names a tool or shape this diff uses; none read.
+
+## What I ran (in a detached worktree, since removed)
+
+- `test-crt_receipt_stac.R` and `test-crt_receipt_vectors.R` with `load_all()`, `NOT_CRAN=true`: 0 failed, 0 errors, 0 skipped.
+- `Rscript data-raw/receipt_vectors.R`: no diff afterwards, so v1.2.0 `stac.json` reproduces byte for byte.
+- `receipt_vectors_crosscheck.py` (stacs' venv, `-I`) on mapping v1.1.0 (142 cases) and v1.2.0 (207): 0 mismatches each.
+- Each v1.1.0 case compared by name against v1.2.0: receipt, assets, error and expected are identical, and `links` is `[]` in every one. The CHANGELOG's "every v1.1.0 case gives the same item" holds.
+
+## Findings
+
+- **[severity: fragile]** `R/crt_receipt_stac.R` (the `input_href_not_absolute` guard and its comment), `data-raw/receipt_vectors_crosscheck.py` (`SCHEME`), `inst/extdata/receipt/mapping/v1.2.0/README.md` (the `input_href_not_absolute` row), roxygen "The href must be an absolute URI". The check only tests for a scheme prefix, `^[A-Za-z][A-Za-z0-9+.-]+:`. It is not testing that a reader can fetch the href, which is what the comment says it protects ("a local path ... names nothing a reader can fetch"), and it is not testing that the href is an absolute URI, which is what the roxygen claims. Run against the branch: `file:///Users/someone/Pictures/x.jpg`, `javascript:alert(1)` and `https://example.org/a b.jpg\n` (a space and a trailing newline) are all accepted and published unchanged as a link `href`. The README row says "a relative path, a local path and a drive letter are refused", but a local path written as a `file:` URI (or `file:///C:/...`) passes. It then reaches a public item carrying the writer's local path and user name. That is the leak the refusal was added to stop, and the README's "a writer that must not publish an input's location leaves its href out" assumes it cannot happen by accident. Both implementations agree, so the vectors cannot show it. Either refuse `file:` (and whitespace or control characters) in both readings, with cases for each, or reword the roxygen, comment and README to say exactly what is checked. This is unreleased, so the README and vectors can still change.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: fragile]** `inst/extdata/receipt/mapping/v1.2.0/mapping.csv`, row `links[via].href` (and its copy under `pkgdown/assets/receipt/mapping/v1.2.0/`). The note lists what is refused: "An href missing or null is not linked; one that is not a non-empty string is refused, and so is one whose name recipe.inputs lacks". It leaves out two rules the code enforces and the vectors pin. First, an href with no scheme is refused (`input_href_not_absolute`): the note as written says a relative path such as `thumbs/x.jpg` is linked, and the code refuses it. Second, a `context.inputs` entry that is not an object is skipped. The crosscheck's own docstring says it reads the STAC rows "from mapping.csv's notes". `mapping.csv`, unlike the README, is frozen at release, and its sha256 is already pinned in `test-crt_receipt_vectors.R`. So the published row would contradict the code permanently. Fix the note before v1.2.0 is tagged, then re-pin.
+  - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+- **[severity: fragile]** `data-raw/receipt_vectors.R`, the `bytes` state `` `2^53` = 2^53 ``, which this branch reuses for the new path `context.inputs[thumbnail].bytes`. `write_vectors()` uses `jsonlite::toJSON(digits = NA)`, which writes 15 significant digits. 2^53 therefore lands in `stac.json` as `9.00719925474099e+15`, which is 9007199254740990 (checked with jsonlite 2.0.0: `toJSON(2^53, digits = NA)` gives `9.00719925474099e+15`, and `digits = I(17)` gives `9007199254740992`). That is below 2^53 − 1, a safe integer, so the case named "context.inputs[thumbnail].bytes 2^53" never puts 2^53 in front of an implementation. Its `expected` `file:size` is the same truncated value, so R and Python agree and nothing reddens. A second implementation (stacs) that mishandles integers at 2^53 passes the case that claims to test that. The `result.parts[walks.csv].bytes 2^53` case in released v1.1.0 has the same defect and cannot change. The new input-path case is unreleased and can still carry the exact value.
+  - **Rule:** code-check.md "Serialization loses meaning silently" ; code-check.md "A fixture that cannot reach the failure mode"
+
+- **[severity: fragile]** `R/crt_receipt_stac.R`, `order(as.character(names(cin)), method = "radix")`. Radix ordering aborts with an unclassed "Character encoding must be UTF-8, Latin-1 or bytes" when the first name is non-ASCII and marked `unknown`. Reproduced: a name taken from `basename(list.files())` on a file named with an accented letter, in a UTF-8 locale. A receipt read by `crt_receipt_read()` is unaffected, because jsonlite marks the names UTF-8. But `crt_receipt_stac()` also takes an in-memory list, and the tests and the roxygen example edit `context$inputs` in memory. Inputs named by their photo files, the "several inputs are several links" shape (#80) that the research note points to, then fail with an error that carries no `crate_stac_refused` class and no code. The checklist's remedy: take the order from a copy with those strings marked `"bytes"`.
+  - **Rule:** code-check-r.md "`sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent"
+
+No other issues: the R and Python readings agree on every branch I traced (lazy `recipe.inputs`, positional entries, the empty name, null `sha256` refused, null `href` and `bytes` read as absent, the extension rule), the generator loads the source tree, and the empty-key sentinels are written back as `""`.
+
+index, diff and changed files read from file

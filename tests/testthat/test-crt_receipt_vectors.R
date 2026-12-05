@@ -79,8 +79,8 @@ test_that("every released contract file has the bytes it was released with", {
     "mapping/v1.0.0/mapping.csv" = "d71d34d1681ec126231d133c5191595d2bb842fa778465e60fb4ada7e1bd53ef",
     "mapping/v1.1.0/mapping.csv" = "796af7c73460ac74ea57ad30ea7edaf3d69d1c2b076e3a1aed18efcfd6c1e0db",
     "mapping/v1.1.0/stac.json" = "6cdeebdc99fcd8b2de35c1b3f55eb7d511de63b9ae1507f05542c001f5d2a267",
-    "mapping/v1.2.0/mapping.csv" = "2ab79e1157c21e6ec99c7007855507a9c472944ba83fd5f2ebf881909e12d340",
-    "mapping/v1.2.0/stac.json" = "009e7d2fd2162fe47814c93c79eb4c6ca10dfe84eee927d6c391fc190f356d70"
+    "mapping/v1.2.0/mapping.csv" = "b771de05dca2fba0bd94b2904631d9a6a82f1bf55efbd94e125d57d706e72ad1",
+    "mapping/v1.2.0/stac.json" = "1c3082a0ff16e4c8b93c2a263311a03e2900faae641ab7c765bb9b1815789f7c"
   )
   root <- system.file("extdata", "receipt", package = "crate", mustWork = TRUE)
   on_disk <- list.files(root, recursive = TRUE)

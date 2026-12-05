@@ -333,7 +333,7 @@ names(crt_receipt_stac(m)$properties)
 
 An input with no receipt of its own, such as a source image fetched from a public URL, is
 identified in the recipe by the SHA-256 of its bytes. Where it was read from is context, not
-identity, so its URL goes in `context.inputs` as `href`, an absolute URI, with its size as
+identity, so its URL goes in `context.inputs` as `href`, an http, https or s3 URL, with its size as
 `bytes`. The item links each input with an `href`, with the relation `via` ("the source of the
 information"), titled with the input's name and carrying its checksum and size, so a STAC client
 sees the source without opening the receipt:
