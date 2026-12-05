@@ -56,4 +56,4 @@ Produced by the session-scratchpad script `compare_mm.R` (not committed: it read
 
 ## Code-check round 4 (enumeration)
 
-The enumeration found 87 GeoPackage versions pushed as a geodiff whose fetched bytes match their checksum: the server does not rebuild every geodiff version. That contradicts "never match" (corrected here) and mm's own `mm_file_get()` documentation ("cannot match"), filed as mm#14.
+The enumeration found 87 GeoPackage versions pushed as a geodiff whose fetched bytes match their checksum. That contradicts "never match", which this branch had kept in the script header and the research note (both corrected), and mm's own `mm_file_get()` documentation ("cannot match"), filed as mm#14.

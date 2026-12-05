@@ -18,7 +18,7 @@ What exploration found (crate at 733f871, mm origin/main v0.2.1, read 2026-12-05
 
 - **mm 0.2.1** (its source, `R/mm.R`):
   - `mm_changeset()` (l.1615) returns `diff` and `geodiff` columns (a tibble of `table/insert/update/delete`, or NULL when the changeset has no summary) and `user_agent`, `author` and `created` attributes. `created` is the version record's own time, parsed with `%OS`, and is NA when the server gave none.
-  - `mm_file_get()` (l.2748) accepts a GeoPackage the server rebuilt from diffs. It checks `integrity_check` and that each touched table holds the previous version's rows plus inserts minus deletes (`mm_rebuilt_check`, l.2850). This replaces the script's unverified `fetch_rebuilt()`.
+  - `mm_file_get()` (l.2748) accepts a GeoPackage the server rebuilt from diffs. Where the server's file listing carries a checksum, it checks `integrity_check` and that each touched table holds the previous version's rows plus inserts minus deletes (`mm_rebuilt_check`, l.2850). This replaces the script's unverified `fetch_rebuilt()`.
   - `mm_workspaces()`, `mm_list()` and `mm_history()` keep their arguments and column names.
 - **The installed mm is 0.0.0.9000**: `PKGSTALE mm 0.0.0.9000 -> 0.2.1`, so the build installs 0.2.1 first. The installed form-tooling package still has the three internals, so the current script can be run once as a baseline.
 - **The script's own code** (639 lines):
@@ -35,7 +35,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 3. **A record's time is its own.** The cache keeps mm's `created` attribute, the record's own time, instead of overwriting it with the history's.
    - `read` fetches again when that time differs from the history's, and a record that still differs after the refetch is a failure.
    - This applies to every version, not only the 357 with a form file, which were the only ones checked before (plan review, Assumption 1). Phase 4's `read` measures it.
-   - `write` refuses a cached record whose time is not the history's for each of the 357 versions with a form file, the ones its tables are built from (code-check round 4). This replaces the `raw/` stale check, and the migration branch at l.320-326 goes.
+   - `write` refuses a cached record whose time is not the history's for each version holding a form file that is not removed (357), not for every version (code-check rounds 4 and 5). This replaces the `raw/` stale check, and the migration branch at l.320-326 goes.
 4. **A missing client string reads as `""`.** mm returns `NA` when the server gave no `user_agent`. The script maps it to `""`, so `client_of()` still says `"other"`, as before. Today `NA` means "never read", which `write` refuses.
 5. **The geodiff check reads the walk.** `walk` carries the `diff` and `geodiff` columns of each form-file row, and `write` takes the summary from there instead of from `raw/`. A diff with no summary still counts as delta 0 for a file mm passed without its rebuilt-file check (bytes that matched, or a listing with no checksum). Where the listing carries a checksum, mm refuses to fetch a *rebuilt* file whose diff has no summary, where the old path accepted it on the integrity check alone (code-check round 4): intended, and no cached diff lacks one (plan review, Gap 2).
 6. **One fetch path.** The script fetches to `.part` with `mm::mm_file_get(version =, overwrite = TRUE)`.
@@ -53,7 +53,7 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 
 ## Phase 2: Check mm against the cached history (the issue's check)
 
-- [x] Scratch script, for each of the 357 form-file versions in `walk.rds`: compare `mm::mm_changeset()` with the cached raw record. Count matches for:
+- [x] Scratch script, for each of the 357 versions in `walk.rds` holding a form file that is not removed: compare `mm::mm_changeset()` with the cached raw record. Count matches for:
   - the client string
   - the record's time
   - each form path's geodiff flag
