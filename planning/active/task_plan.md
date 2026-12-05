@@ -46,9 +46,9 @@ Decided in the plan (mechanism, by the agent at plan time):
 - [x] `CLAUDE.md` status: one clause saying inputs are linked (rel `via`) since #88. `NEWS.md`: written by `/gh-pr-merge` at release, as every entry is a version heading.
 
 ## Phase 5: Cross-repo follow-ups (our repos)
-- [ ] Open a stacs issue so `receipt.stac_fields` runs mapping v1.2.0's `stac.json`, covering links and #65's two codes.
-- [ ] Edit #62's body to renumber its mapping version from v1.2.0 to v1.3.0.
-- [ ] Edit #88's body with a `## Decisions` section recording the three gate decisions.
+- [x] Open a stacs issue so `receipt.stac_fields` runs mapping v1.2.0's `stac.json`, covering links and #65's two codes.
+- [x] Edit #62's body to renumber its mapping version from v1.2.0 to v1.3.0.
+- [x] Edit #88's body with a `## Decisions` section recording the three gate decisions.
 
 ## Owed at the end (reported, done after merge)
 
