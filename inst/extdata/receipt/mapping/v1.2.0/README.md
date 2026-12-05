@@ -44,7 +44,7 @@ error}`.
 | `part_sha256_not_sha256` | that part's `sha256` not exactly 64 lower-case hex digits |
 | `bytes_not_whole` | that part's `bytes` not a whole number of at least 0 |
 | `input_href_not_string` | a `context.inputs` entry's `href` present and not null, and not a non-empty string |
-| `input_href_not_url` | that `href` not a URL a reader can fetch: it must start `http://`, `https://` or `s3://`, in lower case, and go on with one or more characters, none an ASCII space or control character (U+0000 to U+0020, U+007F), to the end of the string. So a relative path, a local path, a `file:` URI and a trailing newline are refused |
+| `input_href_not_url` | that `href` not a URL a reader can fetch: it must start `http://`, `https://` or `s3://`, in lower case, and go on with one or more characters, none an ASCII space or control character (U+0001 to U+0020, U+007F), to the end of the string. So a relative path, a local path, a `file:` URI and a trailing newline are refused |
 | `input_not_in_recipe` | a `context.inputs` entry with an `href` whose name `recipe.inputs` lacks, the empty name included: a link names an input of the recipe |
 | `input_sha256_not_sha256` | a linked input's `recipe.inputs.<name>.sha256`, present, not exactly 64 lower-case hex digits |
 | `input_bytes_not_whole` | a linked input's `context.inputs.<name>.bytes`, present and not null, not a whole number of at least 0 |
@@ -58,7 +58,7 @@ newline (Python's `$` with `re.match`) or any Unicode digit (`\d`) is not enough
 
 **Links.** Each input whose `context.inputs.<name>` records an `href` is a link `{rel:
 "via", href, title: <name>}`, in the order of the names by Unicode code point (UTF-8 byte
-order, which is what Python's `sorted` and R's radix sort give). It carries `file:checksum`, the
+order, which is what Python's `sorted` gives, and R's radix sort over each name's UTF-8 bytes). It carries `file:checksum`, the
 multihash of `recipe.inputs.<name>.sha256`, only when the recipe identifies the input by its
 sha256, and `file:size` only when `context.inputs.<name>.bytes` is recorded. The file extension is
 listed when an asset or a link carries a `file:` field. The relation is IANA's `via`, "the source of
@@ -88,7 +88,9 @@ alone. A string receipt is not a case: crate's R reads a string as a path. Each
 `recipe.recipe_id` and `context.time`. It does not validate the rest of the receipt; validate it
 against the form schema for that. A `version` that is missing reads as `null`, since the item is the
 same either way. The receipts are I-JSON (RFC 7493), which RFC 8785 requires, so a duplicated key is
-outside the contract: parsers disagree on which copy they keep.
+outside the contract: parsers disagree on which copy they keep. So is a string holding U+0000:
+jsonlite, which crate's R reads with, ends the string there, and Python keeps it
+([crate#89](https://github.com/NewGraphEnvironment/crate/issues/89)).
 
 Read the receipts' numbers as the hashing vectors in `inst/extdata/receipt/vectors/v1.0.0/`
 describe.

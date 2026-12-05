@@ -193,9 +193,12 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
   cin <- stac_block(context, "inputs", "context.inputs")
   inputs <- NULL
   links <- list()
-  # Code point order is UTF-8 byte order: put each name in UTF-8, then order its bytes, so a
-  # name marked latin1 or unknown neither sorts by its own bytes nor stops radix ordering
-  keys <- enc2utf8(as.character(names(cin)))
+  # Code point order is UTF-8 byte order: order each name's UTF-8 bytes. Only a name marked
+  # latin1 is converted; enc2utf8() on one marked unknown rewrites it as "<c3><a9>" text in
+  # a session that is not UTF-8. Marked "bytes", none can stop radix ordering.
+  keys <- as.character(names(cin))
+  lat <- Encoding(keys) == "latin1"
+  keys[lat] <- enc2utf8(keys[lat])
   Encoding(keys) <- "bytes"
   for (k in order(keys, method = "radix")) {
     name <- names(cin)[k]
