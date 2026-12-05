@@ -1,3 +1,8 @@
+# crate 0.25.0 (2026-12-05)
+
+- Receipt mapping v1.2.0: where an input was fetched goes in `context.inputs.<name>.href`, and its size in `context.inputs.<name>.bytes`, both context and never identity. `crt_receipt_stac()` publishes each input that has an `href` as an item link with rel `via`, carrying `file:checksum` when the recipe identifies the input by its `sha256` and `file:size` when its bytes are recorded, so a STAC client sees an item's source without opening the receipt. An `href` must be a public `http`, `https` or `s3` URL; the form and the register are unchanged ([#88](https://github.com/NewGraphEnvironment/crate/issues/88)).
+- The two refusal codes `crt_receipt_stac()` raises for a malformed `assets` argument, `assets_not_named` and `href_empty`, are in mapping v1.2.0's code table and `stac.json` ([#65](https://github.com/NewGraphEnvironment/crate/issues/65)).
+
 # crate 0.24.0 (2026-12-03)
 
 - A `schema_only` entry for the per-segment catchment traits wet publishes (NewGraphEnvironment/wet#249): `nge/catchment/fwa/v1/segment_traits`, one row per Freshwater Atlas segment with the eight traits wet's whole-station temperature baseline reads at its stations (upstream means of elevation, easting, northing, the 50 % snowmelt day and peak snow water equivalent; log upstream area; glacier and lake cover), the fundamental watershed they are read at, a `trait_status` saying whether they are the segment's own, and the segment's midpoint. What it bends in the dataset-ID rule, a dataset with no time step, is in `decisions/nge/20261203_catchment_traits_fwa.md` ([#85](https://github.com/NewGraphEnvironment/crate/issues/85)).

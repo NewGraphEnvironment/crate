@@ -1,6 +1,6 @@
 # A provenance receipt
 
-**Verified:** 2026-11-10 · **Issues:** crate#43, #58, #59, #60 · **Produced by:** design notes;
+**Verified:** 2026-12-05 (inputs on the item and mapping v1.2.0, #88; the rest 2026-11-10) · **Issues:** crate#43, #58, #59, #60, #65, #88 · **Produced by:** design notes;
 the vectors by `data-raw/receipt_vectors.R`, cross-checked by `data-raw/receipt_vectors_crosscheck.py`.
 
 crate#43. The design of `receipt.json`, kept here and revised in place while the branch builds it.
@@ -89,7 +89,7 @@ The vignette carries this through with a synthetic copy of the four tables, so i
 | `session` | string or null | a session or operator note |
 | `toolchain` | object, keyed by tool | third-party versions: `R`, `GDAL`, `terra`, `arrow`, `Python` |
 | `lockfile_sha256` | 64 hex or null | the sha256 of `renv.lock` (or another lockfile) |
-| `inputs` | object, keyed by input name | each input's own result (its fingerprint or sha256), for reporting |
+| `inputs` | object, keyed by input name | each input's own result (its fingerprint or sha256), for reporting; and, for an input that can be fetched, `href` (an http, https or s3 URL) and `bytes`, which an item links (#88) |
 | `legacy` | object, optional | in a migrated receipt, the older record's fields with no receipt key, verbatim |
 
 ## Decisions
@@ -136,6 +136,20 @@ listed for reporting and outside both identities.
 object store's version id, `sha256` the hash of its bytes, and `none` a string saying why neither is
 available ("live API, not versioned"). Exactly one is present. A declared `none` is honest; an
 omitted input is not allowed.
+
+**Where an input was read from is context, and the item links it** (#88, owner 2026-12-05). The
+URL is not identity: the same bytes fetched from a mirror are the same input. So it goes in
+`context.inputs.<name>.href`, with the size as `bytes`, and `recipe.inputs.<name>` keeps the
+identity. Mapping v1.2.0 publishes each input with an `href` as an item link, rel `via`, titled
+with the input's name, with `file:checksum` when the recipe identifies it by `sha256` (which must
+hash exactly the bytes the href serves) and `file:size` when the bytes are recorded. `via`, IANA's
+"source of the information", rather than STAC's `derived_from`, which names a STAC entity: pystac's
+`Item.get_derived_from()` resolves each such link as an item and fails on a source file.
+`derived_from` stays free for an input that is itself a STAC item. Mirroring only inputs "declared
+public" was not adopted: the receipt is published beside the item, so a URL in it is public
+already, and a writer keeps one private by not recording it. An entry of `context.inputs` that is
+not an object is skipped, never refused, since the field is open and a published receipt already
+keeps a digest there as a string. Several inputs to one output (#80) are several links.
 
 **`config` stores the settings themselves, not only a hash of them.** The issue asked for a hash
 over the config bytes and the resolved settings, with a list of what it covers. The keys of
@@ -238,7 +252,7 @@ settings), so a migrated receipt sets `recipe_id` to `null` and `output.migrated
 source format, and the comparison reports `recipe: unknown` rather than inventing an identity.
 
 **The mapping table covers what migrate reads, not the whole census.** The census holds 887
-fields in 227 record formats across 26 repos. `inst/extdata/receipt/mapping/v1.1.0/mapping.csv` maps every
+fields in 227 record formats across 26 repos. `inst/extdata/receipt/mapping/v1.2.0/mapping.csv` maps every
 field of the formats `crt_receipt_migrate()` reads (link's `manifest.json`, floodplains'
 `provenance.json`), STAC's keys (`file:checksum`, `file:size`, `processing:software`,
 `processing:datetime`) beside the receipt keys they mirror, and the names most repos share
@@ -252,8 +266,8 @@ crate fingerprint) goes verbatim into `context.legacy`, keyed by its path in the
 the mapping does not know at all goes there too, with a warning. Nothing is dropped, and nothing
 old is passed off as a receipt identity.
 
-**The STAC rows are executed and pinned** (crate#59, #60). `crt_receipt_stac()` runs them, and
-`mapping/v1.1.0/stac.json` holds receipts with the item fields each maps to, or a refusal, so a
+**The STAC rows are executed and pinned** (crate#59, #60; inputs since #88). `crt_receipt_stac()` runs them, and
+each mapping version's `stac.json` (now `mapping/v1.2.0/stac.json`) holds receipts with the item fields each maps to, or a refusal, so a
 second implementation cannot read the rows differently and still pass. Where v1.0.0 was silent,
 v1.1.0 decides: a null `recipe_id` or `version` is left out, never published as null; a part no
 asset names is not mirrored, since an item may publish fewer files than the build made; an asset
@@ -337,8 +351,8 @@ with their exact bytes, recipes with their `recipe_id`, and tables with their fi
 pairs with their verdict test the register, so they are in
 `inst/extdata/receipt/register/v1.0.0/compare.json` (crate#58; moved byte-identical, the one edit
 to a frozen vector directory, whose hashing files did not change). Receipts with the STAC item
-fields they map to test the mapping, so they are in `inst/extdata/receipt/mapping/v1.1.0/stac.json`
-(crate#59). crate's tests run every file, and stacs' CI runs the same files at a pinned crate tag.
+fields they map to test the mapping, so they are in `inst/extdata/receipt/mapping/v1.2.0/stac.json`
+(crate#59; v1.1.0's stays beside it, frozen). crate's tests run every file, and stacs' CI runs the same files at a pinned crate tag.
 
 ## Not in v1
 

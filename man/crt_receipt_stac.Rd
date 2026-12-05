@@ -25,16 +25,17 @@ bytes, as \code{\link[=crt_receipt_write]{crt_receipt_write()}} returns it.}
 }
 \value{
 A list of \code{stac_extensions} (a character vector marked \code{\link[=I]{I()}}, so a JSON
-writer keeps it an array), \code{properties} and \code{assets} (named lists).
+writer keeps it an array), \code{properties} and \code{assets} (named lists), and \code{links} (an
+unnamed list of links, empty when no input has an href).
 }
 \description{
 Executes the STAC rows of the receipt mapping (\verb{STAC item} in
-\code{inst/extdata/receipt/mapping/v1.1.0/mapping.csv}, published at
-\verb{https://newgraphenvironment.github.io/crate/receipt/mapping/v1.1.0/mapping.csv})
+\code{inst/extdata/receipt/mapping/v1.2.0/mapping.csv}, published at
+\verb{https://newgraphenvironment.github.io/crate/receipt/mapping/v1.2.0/mapping.csv})
 for one receipt: the item properties and asset fields that let a STAC client or a
 pgstac queryable read a build's identity without fetching its receipt (crate#59).
 The receipt stays the full record. Every implementation of the mapping runs the
-vectors in \code{mapping/v1.1.0/stac.json}, so two of them agree on every item.
+vectors in \code{mapping/v1.2.0/stac.json}, so two of them agree on every item.
 }
 \section{What it mirrors}{
 
@@ -67,12 +68,24 @@ error: the item would otherwise carry a guessed checksum or none.
 \code{receipt_sha256}, the digest \code{\link[=crt_receipt_write]{crt_receipt_write()}} returned for the bytes it wrote.
 Never from a part, since a receipt is not one of its own parts, and with no
 \code{file:size}, deliberately: the digest identifies the bytes (crate#60).
+\item \code{links}: each input whose \verb{context.inputs.<name>} records an \code{href}, as a
+\code{via} link titled with the input's name (crate#88), in the order of the
+names by code point. The href must be an http, https or s3 URL with no credentials
+before the host, and is published verbatim, so it must be the input's public,
+unsigned URL: a signed query cannot be told from any other. It carries \code{file:checksum}
+(multihash) when \verb{recipe.inputs.<name>} identifies the input by its \code{sha256}, which
+must then hash exactly the bytes the href serves, and \code{file:size} when
+\verb{context.inputs.<name>.bytes} records its size. An input with no href, or whose
+context entry is not an object, is not linked, and an href whose name
+\code{recipe.inputs} lacks is refused: a link names an input of the recipe. The URL is
+context, never identity, so a writer keeps one private by not recording it.
 \item \code{stac_extensions}: the file, processing and receipt extension URLs, in that order,
-each only when one of its fields is present.
+each only when one of its fields is present, on an asset or a link.
 }
 
-Merge the result into the item being built. Nothing else of the item (its id,
-geometry, other assets' hrefs, types and roles) comes from the receipt.
+Merge the result into the item being built, appending \code{links} to the item's own.
+Nothing else of the item (its id, geometry, other assets' hrefs, types and roles, its
+other links) comes from the receipt.
 }
 
 \examples{
@@ -83,6 +96,13 @@ s <- crt_receipt_stac(wc, assets = c(access = "access_check.csv"),
                       receipt_asset = "receipt", receipt_sha256 = digest)
 s$properties
 str(s$assets)
+
+# An input whose context records where it was read from is linked as via.
+# This one is identified by its version; one identified by its sha256 also carries
+# file:checksum, and a recorded size file:size
+r <- crt_receipt_read(wc)
+r$context$inputs$fwa_stream_networks <- list(href = "https://example.org/fwa.gpkg")
+str(crt_receipt_stac(r)$links)
 
 }
 \seealso{

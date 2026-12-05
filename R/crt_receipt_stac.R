@@ -1,12 +1,12 @@
 #' A receipt's fields as a STAC item mirrors them
 #'
 #' Executes the STAC rows of the receipt mapping (`STAC item` in
-#' `inst/extdata/receipt/mapping/v1.1.0/mapping.csv`, published at
-#' `https://newgraphenvironment.github.io/crate/receipt/mapping/v1.1.0/mapping.csv`)
+#' `inst/extdata/receipt/mapping/v1.2.0/mapping.csv`, published at
+#' `https://newgraphenvironment.github.io/crate/receipt/mapping/v1.2.0/mapping.csv`)
 #' for one receipt: the item properties and asset fields that let a STAC client or a
 #' pgstac queryable read a build's identity without fetching its receipt (crate#59).
 #' The receipt stays the full record. Every implementation of the mapping runs the
-#' vectors in `mapping/v1.1.0/stac.json`, so two of them agree on every item.
+#' vectors in `mapping/v1.2.0/stac.json`, so two of them agree on every item.
 #'
 #' @section What it mirrors:
 #' * `properties`: `receipt:recipe_id` from `recipe.recipe_id`, left out for a migrated
@@ -33,11 +33,23 @@
 #'   `receipt_sha256`, the digest [crt_receipt_write()] returned for the bytes it wrote.
 #'   Never from a part, since a receipt is not one of its own parts, and with no
 #'   `file:size`, deliberately: the digest identifies the bytes (crate#60).
+#' * `links`: each input whose `context.inputs.<name>` records an `href`, as a
+#'   `via` link titled with the input's name (crate#88), in the order of the
+#'   names by code point. The href must be an http, https or s3 URL with no credentials
+#'   before the host, and is published verbatim, so it must be the input's public,
+#'   unsigned URL: a signed query cannot be told from any other. It carries `file:checksum`
+#'   (multihash) when `recipe.inputs.<name>` identifies the input by its `sha256`, which
+#'   must then hash exactly the bytes the href serves, and `file:size` when
+#'   `context.inputs.<name>.bytes` records its size. An input with no href, or whose
+#'   context entry is not an object, is not linked, and an href whose name
+#'   `recipe.inputs` lacks is refused: a link names an input of the recipe. The URL is
+#'   context, never identity, so a writer keeps one private by not recording it.
 #' * `stac_extensions`: the file, processing and receipt extension URLs, in that order,
-#'   each only when one of its fields is present.
+#'   each only when one of its fields is present, on an asset or a link.
 #'
-#' Merge the result into the item being built. Nothing else of the item (its id,
-#' geometry, other assets' hrefs, types and roles) comes from the receipt.
+#' Merge the result into the item being built, appending `links` to the item's own.
+#' Nothing else of the item (its id, geometry, other assets' hrefs, types and roles, its
+#' other links) comes from the receipt.
 #'
 #' @param receipt A receipt, as a list from [crt_receipt_read()], or a path to one.
 #' @param assets A named character vector: each asset's key, and as its value the
@@ -48,7 +60,8 @@
 #'   bytes, as [crt_receipt_write()] returns it.
 #'
 #' @return A list of `stac_extensions` (a character vector marked [I()], so a JSON
-#'   writer keeps it an array), `properties` and `assets` (named lists).
+#'   writer keeps it an array), `properties` and `assets` (named lists), and `links` (an
+#'   unnamed list of links, empty when no input has an href).
 #'
 #' @seealso [crt_receipt_write()], [crt_receipt_read()].
 #'
@@ -60,6 +73,13 @@
 #'                       receipt_asset = "receipt", receipt_sha256 = digest)
 #' s$properties
 #' str(s$assets)
+#'
+#' # An input whose context records where it was read from is linked as via.
+#' # This one is identified by its version; one identified by its sha256 also carries
+#' # file:checksum, and a recorded size file:size
+#' r <- crt_receipt_read(wc)
+#' r$context$inputs$fwa_stream_networks <- list(href = "https://example.org/fwa.gpkg")
+#' str(crt_receipt_stac(r)$links)
 #'
 #' @export
 crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, receipt_sha256 = NULL) {
@@ -168,15 +188,73 @@ crt_receipt_stac <- function(receipt, assets = NULL, receipt_asset = NULL, recei
     out[[receipt_asset]] <- list(`file:checksum` = paste0("1220", receipt_sha256))
   }
 
+  # Each input whose context records an href, as a via link (#88), in the order of
+  # the input names by code point, so every implementation writes the same array. An entry
+  # that is not an object records no href (context.inputs is open: a writer may keep a
+  # digest there as a string), and recipe.inputs is read only for an input that is linked.
+  cin <- stac_block(context, "inputs", "context.inputs")
+  inputs <- NULL
+  links <- list()
+  keys <- stac_name_bytes(names(cin))
+  for (k in order(keys, method = "radix")) {
+    name <- names(cin)[k]
+    entry <- cin[[k]]
+    if (!stac_is_object(entry)) next
+    href <- entry[["href"]]
+    if (stac_absent(href)) next
+    if (!(is.character(href) && length(href) == 1L && nzchar(href))) {
+      stac_refuse("input_href_not_string",
+                  "{.field context.inputs[{name}].href} is not a non-empty string: {.val {format(href)}}.")
+    }
+    # A URL a reader can fetch: http, https or s3; a host (the authority, up to the first /, ?
+    # or #) that is not empty and holds no @, so no credentials; then any path, query or
+    # fragment; and no space or control character anywhere. A relative href resolves against
+    # the item's own location, and a local path, a file: URI or an empty host included, names
+    # nothing a reader can fetch and publishes the writer's machine. \\z, not $: in a Perl
+    # regex $ also matches before a trailing newline
+    url <- "^(https?|s3)://[^/?#@\\x01-\\x20\\x7f]+([/?#][^\\x01-\\x20\\x7f]*)?\\z"
+    if (!grepl(url, href, perl = TRUE)) {
+      stac_refuse("input_href_not_url", c(
+        "{.field context.inputs[{name}].href} is not an http, https or s3 URL without credentials.",
+        "i" = "Record the public URL the input can be fetched from, or leave the href out."
+      ))
+    }
+    if (is.null(inputs)) inputs <- stac_block(recipe, "inputs", "recipe.inputs")
+    # Matched on the same bytes as the order, so neither the locale nor a name's encoding
+    # mark decides whether an input is found
+    at <- match(keys[k], stac_name_bytes(names(inputs)))
+    if (is.na(at) || !nzchar(name)) {
+      stac_refuse("input_not_in_recipe", c(
+        "{.field context.inputs[{name}]} has an href, and {.field recipe.inputs} has no input {.val {name}}.",
+        "i" = "A link names an input of the recipe: record it there too, by its sha256, version or {.field none}."
+      ))
+    }
+    rin <- inputs[[at]]
+    if (!stac_is_object(rin)) {
+      stac_refuse("block_not_object", "{.field recipe.inputs[{name}]} is present but not an object.")
+    }
+    link <- list(rel = "via", href = href, title = name)
+    if ("sha256" %in% names(rin)) {
+      link[["file:checksum"]] <- paste0("1220", stac_sha256(rin[["sha256"]], paste0("recipe.inputs[", name, "].sha256"),
+                                                            "input_sha256_not_sha256"))
+    }
+    if (!stac_absent(entry[["bytes"]])) {
+      link[["file:size"]] <- stac_bytes(entry[["bytes"]], paste0("context.inputs[", name, "].bytes"),
+                                        "input_bytes_not_whole")
+    }
+    links[[length(links) + 1L]] <- link
+  }
+  file_fields <- length(out) || any(vapply(links, function(l) any(startsWith(names(l), "file:")), TRUE))
+
   urls <- c(
-    if (length(out)) "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    if (file_fields) "https://stac-extensions.github.io/file/v2.1.0/schema.json",
     "https://stac-extensions.github.io/processing/v1.2.0/schema.json",
     if ("receipt:recipe_id" %in% names(props)) {
       "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"
     }
   )
   list(stac_extensions = I(as.character(urls)), properties = receipt_object(props),
-       assets = receipt_object(out))
+       assets = receipt_object(out), links = links)
 }
 
 # A refusal, classed and carrying the code that stac.json's `error` field names
@@ -218,10 +296,21 @@ stac_utc <- function(x) {
   n[2] >= 1 && n[2] <= 12 && n[3] >= 1 && n[3] <= days[n[2]] && n[4] <= 23 && n[5] <= 59 && n[6] <= 59
 }
 
-stac_bytes <- function(x, where) {
+stac_bytes <- function(x, where, code = "bytes_not_whole") {
   if (!(is.numeric(x) && length(x) == 1L && is.finite(x) && x >= 0 && x == round(x))) {
-    stac_refuse("bytes_not_whole", "{.field {where}} is not a whole number of bytes: {.val {format(x)}}.")
+    stac_refuse(code, "{.field {where}} is not a whole number of bytes: {.val {format(x)}}.")
   }
+  x
+}
+
+# A name's UTF-8 bytes, which order by code point and compare in any locale. Only a name
+# marked latin1 is converted; enc2utf8() on one marked unknown rewrites it as "<c3><a9>"
+# text in a session that is not UTF-8. Marked "bytes", none can stop radix ordering.
+stac_name_bytes <- function(x) {
+  x <- as.character(x)
+  lat <- Encoding(x) == "latin1"
+  x[lat] <- enc2utf8(x[lat])
+  Encoding(x) <- "bytes"
   x
 }
 
