@@ -56,9 +56,9 @@ Decided in the plan (mechanism, by the agent at plan time):
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`), including the frozen-file sha256 test for v1.0.0 and v1.1.0.
-- [ ] `/code-check` clean (`/code-check branch` once over the branch).
-- [ ] PWF checkboxes match landed work.
+- [x] Tests pass (`devtools::test()`), including the frozen-file sha256 test for v1.0.0 and v1.1.0.
+- [x] `/code-check` clean (`/code-check branch` once over the branch).
+- [x] PWF checkboxes match landed work.
 - [ ] `/planning-archive` on completion.
 
 How each change is proved:
