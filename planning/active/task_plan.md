@@ -25,12 +25,12 @@ Decided in the plan (mechanism, by the agent at plan time):
 
 ## Phase 1: Tests first
 - [x] `tests/testthat/test-crt_receipt_stac.R`: cases that fail until Phase 2 lands: an input with href and sha256 gives one link with checksum and title; `bytes` gives `file:size`; an input with no href gives no link; a `version_id` input with href gives a link without a checksum; the links come out in input-name order; each new refusal code fires; the file extension is declared for a link alone; and `assets_not_named` and `href_empty` (#65) are refused.
-- [ ] Mutation check: remove the href guard and the order sort, and confirm the tests go red.
+- [x] Mutation check: remove the href guard and the order sort, and confirm the tests go red.
 
 ## Phase 2: `crt_receipt_stac()` maps inputs
-- [ ] `R/crt_receipt_stac.R`: read `context.inputs` (with `stac_block`), check each entry, build `links`, and extend the extension-URL rule. Roxygen gets a "Links" bullet under "What it mirrors" and the new codes under "Refusals". Point it at mapping v1.2.0.
-- [ ] `receipt_mapping_version()` → `"1.2.0"` (`R/crt_receipt_write.R:211`), and update the roxygen paths in `R/crt_receipt_migrate.R` and `R/crt_receipt_write.R` (the `context$inputs` doc says `href` and `bytes`).
-- [ ] `devtools::document()`, then `lintr::lint_package()`, comparing per line against main.
+- [x] `R/crt_receipt_stac.R`: read `context.inputs` (with `stac_block`), check each entry, build `links`, and extend the extension-URL rule. Roxygen gets a "Links" bullet under "What it mirrors" and the new codes under "Refusals". Point it at mapping v1.2.0.
+- [x] `receipt_mapping_version()` → `"1.2.0"` (`R/crt_receipt_write.R:211`), and update the roxygen paths in `R/crt_receipt_migrate.R` and `R/crt_receipt_write.R` (the `context$inputs` doc says `href` and `bytes`).
+- [x] `devtools::document()`, then `lintr::lint_package()`, comparing per line against main.
 
 ## Phase 3: Mapping v1.2.0 and its vectors
 - [ ] `inst/extdata/receipt/mapping/v1.2.0/`: `mapping.csv` is v1.1.0's plus one `STAC item` row for `links[derived_from]` (receipt keys `context.inputs[*].href`, `recipe.inputs[*].sha256` with `multihash`, `context.inputs[*].bytes`) and a note giving the rules above. `README.md` adds the `links` member and the five codes. v1.1.0 is left untouched.

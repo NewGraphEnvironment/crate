@@ -118,6 +118,14 @@ with_input <- function(r, name = "thumbnail", href = thumb_href, bytes = 51234L,
   r
 }
 
+# The code a refusal carries, or NA where the call returns
+code <- function(expr) {
+  tryCatch({
+    expr
+    NA_character_
+  }, crate_stac_refused = function(e) e$code)
+}
+
 test_that("an input with an href becomes a derived_from link carrying its checksum and size", {
   r <- with_input(crt_receipt_read(wc()))
   s <- crt_receipt_stac(r)
@@ -165,7 +173,6 @@ test_that("links are in the order of their input names, by code point", {
 })
 
 test_that("an input the mapping cannot place is refused with its code", {
-  code <- function(expr) tryCatch({ expr; NA_character_ }, crate_stac_refused = function(e) e$code)
   r <- with_input(crt_receipt_read(wc()))
   for (bad in list("", 1L, TRUE, list("x"), c("a", "b"))) {
     x <- r
@@ -197,7 +204,6 @@ test_that("an input the mapping cannot place is refused with its code", {
 })
 
 test_that("the assets argument's own refusals carry their codes (#65)", {
-  code <- function(expr) tryCatch({ expr; NA_character_ }, crate_stac_refused = function(e) e$code)
   expect_identical(code(crt_receipt_stac(wc(), assets = stats::setNames("x.csv", ""))), "assets_not_named")
   expect_identical(code(crt_receipt_stac(wc(), assets = c(data = ""))), "href_empty")
 })

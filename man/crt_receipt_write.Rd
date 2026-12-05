@@ -73,8 +73,10 @@ where it holds one (\code{c(access_check = "access_check.csv", "map.tif")}), so 
 comparison can tell a file whose bytes moved within its table's tolerance from
 one that changed; \code{summary}, named numbers such as
 \code{rows} or \code{km_total}; and \code{tolerance}, \verb{list(tables = list(<table> = list(<column> = 1e-9)), summary = list(<name> = 1e-6))}.
-\item \code{context}: anything of \code{run} (identifiers), \code{session}, \code{inputs} (each input's
-own result, for reporting), \code{toolchain} and \code{time}. \code{time} defaults to now, in
+\item \code{context}: anything of \code{run} (identifiers), \code{session}, \code{inputs} (keyed by input
+name: each input's own result, for reporting, and where it was read from, as \code{href},
+with its size, \code{bytes}, which \code{\link[=crt_receipt_stac]{crt_receipt_stac()}} publishes as a \code{derived_from} link),
+\code{toolchain} and \code{time}. \code{time} defaults to now, in
 UTC; \code{toolchain} is filled with R's version and, when loaded, GDAL's, terra's,
 sf's and arrow's, and entries given here win. The host is recorded unless
 \code{publish = TRUE}.
