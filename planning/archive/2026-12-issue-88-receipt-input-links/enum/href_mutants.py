@@ -1,6 +1,6 @@
 """Run weaker href patterns against mapping v1.2.0's stac.json through a patched copy of
 data-raw/receipt_vectors_crosscheck.py; each must give at least one mismatch.
-Run from the package root: uv run --with rfc8785 python -I planning/active/enum/href_mutants.py"""
+Run from the package root: uv run --with rfc8785 python -I planning/archive/2026-12-issue-88-receipt-input-links/enum/href_mutants.py"""
 import subprocess
 import tempfile
 
