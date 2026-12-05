@@ -14,3 +14,9 @@
 - Phase 2: mm's changesets and rebuilt-file fetches match the cached history on every count (5805e04).
 - Phase 4: `read` and `write` through mm give the same outputs as the baseline on every key; the new fetch path exercised on one rebuilt and one whole file.
 - Next: Phase 5, the research note.
+
+## Phase 5 and review, 2026-12-05
+
+- Phase 5: the research note says the history is read through mm (6701293).
+- `/code-check branch`: five rounds, ended on an enumeration (review-verdict.md). Round 1 restored the refusal of a file pushed whole whose bytes differ (proved with a mocked fetch). Rounds 2-5 corrected claims, among them "never match": 87 geodiff versions came back unrebuilt, filed in mm as mm#14. Round 3 caught a local path in a round file, folded into its commit before any push.
+- Next: `/planning-archive`, then `/gh-pr-push`.

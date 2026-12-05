@@ -96,6 +96,6 @@ Mechanism, decided in the plan by Claude and approved by the owner at the plan g
 ## Validation
 
 - [x] Phase 1's baseline and Phase 4's `write` give the same committed outputs (or every difference is traced)
-- [ ] `/code-check branch` clean
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch` clean
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` (no `Bump:`, no release)
