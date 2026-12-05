@@ -131,8 +131,11 @@ where it holds one (<code>c(access_check = "access_check.csv", "map.tif")</code>
 comparison can tell a file whose bytes moved within its table's tolerance from
 one that changed; <code>summary</code>, named numbers such as
 <code>rows</code> or <code>km_total</code>; and <code>tolerance</code>, <code>list(tables = list(&lt;table&gt; = list(&lt;column&gt; = 1e-9)), summary = list(&lt;name&gt; = 1e-6))</code>.</p></li>
-<li><p><code>context</code>: anything of <code>run</code> (identifiers), <code>session</code>, <code>inputs</code> (each input's
-own result, for reporting), <code>toolchain</code> and <code>time</code>. <code>time</code> defaults to now, in
+<li><p><code>context</code>: anything of <code>run</code> (identifiers), <code>session</code>, <code>inputs</code> (keyed by input
+name: each input's own result, for reporting, and where it was read from, as <code>href</code>,
+with its size, <code>bytes</code>, which <code><a href="crt_receipt_stac.html">crt_receipt_stac()</a></code> publishes as a <code>via</code> link, so the
+href must be the input's public, unsigned URL),
+<code>toolchain</code> and <code>time</code>. <code>time</code> defaults to now, in
 UTC; <code>toolchain</code> is filled with R's version and, when loaded, GDAL's, terra's,
 sf's and arrow's, and entries given here win. The host is recorded unless
 <code>publish = TRUE</code>.</p></li>
@@ -171,7 +174,7 @@ decides from the result whether the output still agrees.</p>
 <span class="r-in"><span>  publish <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">digest</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "46f44b25b155dace3b42a8a2d51704a92431a0f0d1867b9d263d0128c0e8d427"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "837562d493666b3fba40e766e112cd8e4ec39439879fccbbb21adc301d39e56f"</span>
 <span class="r-in"><span><span class="fu"><a href="crt_receipt_read.html">crt_receipt_read</a></span><span class="op">(</span><span class="va">dir</span><span class="op">)</span><span class="op">$</span><span class="va">recipe</span><span class="op">$</span><span class="va">recipe_id</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "b61eb32306d67d8bcef8c87fed32aeff3681251bb70464956787675e901cd09b"</span>
 <span class="r-in"><span></span></span>

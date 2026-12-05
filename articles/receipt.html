@@ -308,7 +308,9 @@ an identity.</p>
 </tr>
 <tr class="even">
 <td><code>inputs</code></td>
-<td>each input’s own result, for reporting</td>
+<td>keyed by input name: each input’s own result, for reporting; where
+it was read from, <code>href</code>, and its size, <code>bytes</code>,
+which an item links (see “STAC items”)</td>
 </tr>
 <tr class="odd">
 <td><code>legacy</code></td>
@@ -554,8 +556,8 @@ receipt, compares their cells, and reports which it did:</p>
 <p><code><a href="../reference/crt_receipt_migrate.html">crt_receipt_migrate()</a></code> reads a record written before its
 package moved to receipts through the mapping table, so it stays
 readable while writers converge forward, each when it is next touched.
-Mapping v1.1.0 is published at
-<code>https://newgraphenvironment.github.io/crate/receipt/mapping/v1.1.0/mapping.csv</code>
+Mapping v1.2.0 is published at
+<code>https://newgraphenvironment.github.io/crate/receipt/mapping/v1.2.0/mapping.csv</code>
 and installed with crate. A migrated receipt claims no recipe identity,
 and keeps what it cannot place in <code>context.legacy</code>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -605,11 +607,11 @@ carries no <code>file:size</code>:</p>
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crt_receipt_stac.html">crt_receipt_stac</a></span><span class="op">(</span><span class="va">dir</span>, assets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>access_check <span class="op">=</span> <span class="st">"access_check.csv"</span><span class="op">)</span>,</span>
 <span>                      receipt_asset <span class="op">=</span> <span class="st">"receipt"</span>, receipt_sha256 <span class="op">=</span> <span class="va">digest</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">s</span>, give.attr <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; List of 3</span></span>
+<span><span class="co">#&gt; List of 4</span></span>
 <span><span class="co">#&gt;  $ stac_extensions: 'AsIs' chr [1:3] "https://stac-extensions.github.io/file/v2.1.0/schema.json" "https://stac-extensions.github.io/processing/v1.2.0/schema.json" "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"</span></span>
 <span><span class="co">#&gt;  $ properties     :List of 3</span></span>
 <span><span class="co">#&gt;   ..$ receipt:recipe_id  : chr "6f2f62c41cccd8fee1a84e87cbf9486432cb942f00a965911ad4216bfaf93c02"</span></span>
-<span><span class="co">#&gt;   ..$ processing:datetime: chr "2026-12-03T23:47:34Z"</span></span>
+<span><span class="co">#&gt;   ..$ processing:datetime: chr "2026-12-05T19:04:08Z"</span></span>
 <span><span class="co">#&gt;   ..$ processing:software:List of 1</span></span>
 <span><span class="co">#&gt;   .. ..$ link: chr "0.31.2"</span></span>
 <span><span class="co">#&gt;  $ assets         :List of 2</span></span>
@@ -617,7 +619,8 @@ carries no <code>file:size</code>:</p>
 <span><span class="co">#&gt;   .. ..$ file:checksum: chr "122004994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2"</span></span>
 <span><span class="co">#&gt;   .. ..$ file:size    : int 124</span></span>
 <span><span class="co">#&gt;   ..$ receipt     :List of 1</span></span>
-<span><span class="co">#&gt;   .. ..$ file:checksum: chr "1220dc01dd67997c4a60ed061e600169c9ee961b6df7ad99e4e4a5d6e3a87e95d8ee"</span></span></code></pre></div>
+<span><span class="co">#&gt;   .. ..$ file:checksum: chr "122049bdb4324e285b45a77f25090fd2a881edc3643feb664c4de9f547f7538dc492"</span></span>
+<span><span class="co">#&gt;  $ links          : list()</span></span></code></pre></div>
 <p>Merge these into the item being built; its id, geometry, hrefs, types
 and roles do not come from the receipt. A part that no asset names is
 not mirrored, since an item may publish fewer files than the build made.
@@ -629,6 +632,46 @@ than publish a null:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="../reference/crt_receipt_stac.html">crt_receipt_stac</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">$</span><span class="va">properties</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "processing:datetime" "processing:software"</span></span></code></pre></div>
+<p>An input with no receipt of its own, such as a source image fetched
+from a public URL, is identified in the recipe by the SHA-256 of its
+bytes. Where it was read from is context, not identity, so its URL goes
+in <code>context.inputs</code> as <code>href</code>, an http, https or
+s3 URL, with its size as <code>bytes</code>. The item links each input
+with an <code>href</code>, with the relation <code>via</code> (“the
+source of the information”), titled with the input’s name and carrying
+its checksum and size, so a STAC client sees the source without opening
+the receipt:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">src</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"thumbnail"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">src</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">"a COG"</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">src</span>, <span class="st">"photo.tif"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/crt_receipt_write.html">crt_receipt_write</a></span><span class="op">(</span></span>
+<span>  <span class="va">src</span>,</span>
+<span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"photo"</span>, scope <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>,</span>
+<span>  recipe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>link <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>commit <span class="op">=</span> <span class="st">"a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0"</span>,</span>
+<span>                            version <span class="op">=</span> <span class="st">"0.31.2"</span>, dirty <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    inputs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>thumbnail <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sha256 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  result <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>parts <span class="op">=</span> <span class="st">"photo.tif"</span><span class="op">)</span>,</span>
+<span>  context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>inputs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>thumbnail <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>href <span class="op">=</span> <span class="st">"https://example.org/thumbs/photo.jpg"</span>,</span>
+<span>                                                bytes <span class="op">=</span> <span class="fl">51234</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  publish <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/crt_receipt_stac.html">crt_receipt_stac</a></span><span class="op">(</span><span class="va">src</span><span class="op">)</span><span class="op">$</span><span class="va">links</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 1</span></span>
+<span><span class="co">#&gt;  $ :List of 5</span></span>
+<span><span class="co">#&gt;   ..$ rel          : chr "via"</span></span>
+<span><span class="co">#&gt;   ..$ href         : chr "https://example.org/thumbs/photo.jpg"</span></span>
+<span><span class="co">#&gt;   ..$ title        : chr "thumbnail"</span></span>
+<span><span class="co">#&gt;   ..$ file:checksum: chr "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"</span></span>
+<span><span class="co">#&gt;   ..$ file:size    : int 51234</span></span></code></pre></div>
+<p>An input with no <code>href</code> is not linked, so a writer that
+must not publish where an input lives leaves the URL out: whatever the
+receipt holds is published with it. An input identified by a
+<code>version_id</code> or a <code>recipe_id</code> is linked without a
+checksum. The relation is not STAC’s <code>derived_from</code>, which
+names a STAC item and which clients resolve as one.</p>
 </div>
 <div class="section level2">
 <h2 id="test-vectors">Test vectors<a class="anchor" aria-label="anchor" href="#test-vectors"></a>
@@ -640,7 +683,7 @@ expected value byte for byte: number spellings, canonical JSON,
 which the form defines, so they are versioned with the form. Doubles are
 given as IEEE 754 bits, so no decimal parser stands between a vector and
 its value.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"receipt"</span>, <span class="st">"vectors"</span>, <span class="st">"v1.0.0"</span>, package <span class="op">=</span> <span class="st">"crate"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">vec</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "fingerprint.json" "jcs.json"         "numbers.json"     "README.md"       </span></span>
@@ -648,18 +691,18 @@ its value.</p>
 <p>Receipt pairs with their verdicts test the register, so they sit with
 it, in
 <code>inst/extdata/receipt/register/v1.0.0/compare.json</code>:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reg_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"receipt"</span>, <span class="st">"register"</span>, <span class="st">"v1.0.0"</span>, package <span class="op">=</span> <span class="st">"crate"</span>,</span>
 <span>                       mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">reg_dir</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "compare.json" "README.md"    "register.csv"</span></span></code></pre></div>
 <p>Receipts with the item fields each maps to, or a refusal, test the
 mapping’s STAC rows, so they sit with the mapping, in
-<code>inst/extdata/receipt/mapping/v1.1.0/stac.json</code>. A refused
+<code>inst/extdata/receipt/mapping/v1.2.0/stac.json</code>. A refused
 case gives a code for what is refused, and a runner checks only that the
 case is refused, since messages differ between implementations:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">map_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"receipt"</span>, <span class="st">"mapping"</span>, <span class="st">"v1.1.0"</span>, package <span class="op">=</span> <span class="st">"crate"</span>,</span>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">map_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"receipt"</span>, <span class="st">"mapping"</span>, <span class="st">"v1.2.0"</span>, package <span class="op">=</span> <span class="st">"crate"</span>,</span>
 <span>                       mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">map_dir</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "mapping.csv" "README.md"   "stac.json"</span></span></code></pre></div>

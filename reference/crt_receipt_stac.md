@@ -1,13 +1,13 @@
 # A receipt's fields as a STAC item mirrors them
 
 Executes the STAC rows of the receipt mapping (`STAC item` in
-`inst/extdata/receipt/mapping/v1.1.0/mapping.csv`, published at
-`https://newgraphenvironment.github.io/crate/receipt/mapping/v1.1.0/mapping.csv`)
+`inst/extdata/receipt/mapping/v1.2.0/mapping.csv`, published at
+`https://newgraphenvironment.github.io/crate/receipt/mapping/v1.2.0/mapping.csv`)
 for one receipt: the item properties and asset fields that let a STAC
 client or a pgstac queryable read a build's identity without fetching
 its receipt (crate#59). The receipt stays the full record. Every
 implementation of the mapping runs the vectors in
-`mapping/v1.1.0/stac.json`, so two of them agree on every item.
+`mapping/v1.2.0/stac.json`, so two of them agree on every item.
 
 ## Usage
 
@@ -48,7 +48,8 @@ crt_receipt_stac(
 
 A list of `stac_extensions` (a character vector marked
 [`I()`](https://rdrr.io/r/base/AsIs.html), so a JSON writer keeps it an
-array), `properties` and `assets` (named lists).
+array), `properties` and `assets` (named lists), and `links` (an unnamed
+list of links, empty when no input has an href).
 
 ## What it mirrors
 
@@ -87,12 +88,27 @@ requires of a file; a character `receipt` is read as a path.
   not one of its own parts, and with no `file:size`, deliberately: the
   digest identifies the bytes (crate#60).
 
-- `stac_extensions`: the file, processing and receipt extension URLs, in
-  that order, each only when one of its fields is present.
+- `links`: each input whose `context.inputs.<name>` records an `href`,
+  as a `via` link titled with the input's name (crate#88), in the order
+  of the names by code point. The href must be an http, https or s3 URL
+  with no credentials before the host, and is published verbatim, so it
+  must be the input's public, unsigned URL: a signed query cannot be
+  told from any other. It carries `file:checksum` (multihash) when
+  `recipe.inputs.<name>` identifies the input by its `sha256`, which
+  must then hash exactly the bytes the href serves, and `file:size` when
+  `context.inputs.<name>.bytes` records its size. An input with no href,
+  or whose context entry is not an object, is not linked, and an href
+  whose name `recipe.inputs` lacks is refused: a link names an input of
+  the recipe. The URL is context, never identity, so a writer keeps one
+  private by not recording it.
 
-Merge the result into the item being built. Nothing else of the item
-(its id, geometry, other assets' hrefs, types and roles) comes from the
-receipt.
+- `stac_extensions`: the file, processing and receipt extension URLs, in
+  that order, each only when one of its fields is present, on an asset
+  or a link.
+
+Merge the result into the item being built, appending `links` to the
+item's own. Nothing else of the item (its id, geometry, other assets'
+hrefs, types and roles, its other links) comes from the receipt.
 
 ## See also
 
@@ -129,4 +145,16 @@ str(s$assets)
 #>   ..$ file:size    : int 124
 #>  $ receipt:List of 1
 #>   ..$ file:checksum: chr "12200a51e33a6fbea388844c577746bad6ce10293291fc2185fa84e34a1f9d94a44c"
+
+# An input whose context records where it was read from is linked as via.
+# This one is identified by its version; one identified by its sha256 also carries
+# file:checksum, and a recorded size file:size
+r <- crt_receipt_read(wc)
+r$context$inputs$fwa_stream_networks <- list(href = "https://example.org/fwa.gpkg")
+str(crt_receipt_stac(r)$links)
+#> List of 1
+#>  $ :List of 3
+#>   ..$ rel  : chr "via"
+#>   ..$ href : chr "https://example.org/fwa.gpkg"
+#>   ..$ title: chr "fwa_stream_networks"
 ```

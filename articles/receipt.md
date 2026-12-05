@@ -132,7 +132,7 @@ names(r)
 | `run`, `session` | run identifiers, a note |
 | `toolchain` | third-party versions: R, GDAL, terra, arrow |
 | `lockfile_sha256` | the SHA-256 of `renv.lock`, or null |
-| `inputs` | each input’s own result, for reporting |
+| `inputs` | keyed by input name: each input’s own result, for reporting; where it was read from, `href`, and its size, `bytes`, which an item links (see “STAC items”) |
 | `legacy` | in a migrated receipt, the older record’s fields with no receipt key |
 
 The schema is published at
@@ -373,8 +373,8 @@ crt_receipt_compare(file.path(wc, "build_1"), file.path(wc, "build_2"),
 [`crt_receipt_migrate()`](https://newgraphenvironment.github.io/crate/reference/crt_receipt_migrate.md)
 reads a record written before its package moved to receipts through the
 mapping table, so it stays readable while writers converge forward, each
-when it is next touched. Mapping v1.1.0 is published at
-`https://newgraphenvironment.github.io/crate/receipt/mapping/v1.1.0/mapping.csv`
+when it is next touched. Mapping v1.2.0 is published at
+`https://newgraphenvironment.github.io/crate/receipt/mapping/v1.2.0/mapping.csv`
 and installed with crate. A migrated receipt claims no recipe identity,
 and keeps what it cannot place in `context.legacy`:
 
@@ -429,11 +429,11 @@ compute that checksum, and the asset carries no `file:size`:
 s <- crt_receipt_stac(dir, assets = c(access_check = "access_check.csv"),
                       receipt_asset = "receipt", receipt_sha256 = digest)
 str(s, give.attr = FALSE)
-#> List of 3
+#> List of 4
 #>  $ stac_extensions: 'AsIs' chr [1:3] "https://stac-extensions.github.io/file/v2.1.0/schema.json" "https://stac-extensions.github.io/processing/v1.2.0/schema.json" "https://newgraphenvironment.github.io/crate/stac/receipt/v1.0.0/schema.json"
 #>  $ properties     :List of 3
 #>   ..$ receipt:recipe_id  : chr "6f2f62c41cccd8fee1a84e87cbf9486432cb942f00a965911ad4216bfaf93c02"
-#>   ..$ processing:datetime: chr "2026-12-03T23:47:34Z"
+#>   ..$ processing:datetime: chr "2026-12-05T19:04:08Z"
 #>   ..$ processing:software:List of 1
 #>   .. ..$ link: chr "0.31.2"
 #>  $ assets         :List of 2
@@ -441,7 +441,8 @@ str(s, give.attr = FALSE)
 #>   .. ..$ file:checksum: chr "122004994ff01cdee55d69fc410add51ad261ec4b33a751135fc224e97305823c3e2"
 #>   .. ..$ file:size    : int 124
 #>   ..$ receipt     :List of 1
-#>   .. ..$ file:checksum: chr "1220dc01dd67997c4a60ed061e600169c9ee961b6df7ad99e4e4a5d6e3a87e95d8ee"
+#>   .. ..$ file:checksum: chr "122049bdb4324e285b45a77f25090fd2a881edc3643feb664c4de9f547f7538dc492"
+#>  $ links          : list()
 ```
 
 Merge these into the item being built; its id, geometry, hrefs, types
@@ -457,6 +458,50 @@ migrated receipt has no recipe identity, so its item leaves
 names(crt_receipt_stac(m)$properties)
 #> [1] "processing:datetime" "processing:software"
 ```
+
+An input with no receipt of its own, such as a source image fetched from
+a public URL, is identified in the recipe by the SHA-256 of its bytes.
+Where it was read from is context, not identity, so its URL goes in
+`context.inputs` as `href`, an http, https or s3 URL, with its size as
+`bytes`. The item links each input with an `href`, with the relation
+`via` (“the source of the information”), titled with the input’s name
+and carrying its checksum and size, so a STAC client sees the source
+without opening the receipt:
+
+``` r
+
+src <- file.path(tempdir(), "thumbnail")
+dir.create(src, showWarnings = FALSE)
+writeLines("a COG", file.path(src, "photo.tif"))
+crt_receipt_write(
+  src,
+  output = list(name = "photo", scope = NULL),
+  recipe = list(
+    code = list(link = list(commit = "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0",
+                            version = "0.31.2", dirty = FALSE)),
+    inputs = list(thumbnail = list(sha256 = strrep("b", 64)))
+  ),
+  result = list(parts = "photo.tif"),
+  context = list(inputs = list(thumbnail = list(href = "https://example.org/thumbs/photo.jpg",
+                                                bytes = 51234))),
+  publish = TRUE
+)
+str(crt_receipt_stac(src)$links)
+#> List of 1
+#>  $ :List of 5
+#>   ..$ rel          : chr "via"
+#>   ..$ href         : chr "https://example.org/thumbs/photo.jpg"
+#>   ..$ title        : chr "thumbnail"
+#>   ..$ file:checksum: chr "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+#>   ..$ file:size    : int 51234
+```
+
+An input with no `href` is not linked, so a writer that must not publish
+where an input lives leaves the URL out: whatever the receipt holds is
+published with it. An input identified by a `version_id` or a
+`recipe_id` is linked without a checksum. The relation is not STAC’s
+`derived_from`, which names a STAC item and which clients resolve as
+one.
 
 ## Test vectors
 
@@ -488,13 +533,13 @@ list.files(reg_dir)
 
 Receipts with the item fields each maps to, or a refusal, test the
 mapping’s STAC rows, so they sit with the mapping, in
-`inst/extdata/receipt/mapping/v1.1.0/stac.json`. A refused case gives a
+`inst/extdata/receipt/mapping/v1.2.0/stac.json`. A refused case gives a
 code for what is refused, and a runner checks only that the case is
 refused, since messages differ between implementations:
 
 ``` r
 
-map_dir <- system.file("extdata", "receipt", "mapping", "v1.1.0", package = "crate",
+map_dir <- system.file("extdata", "receipt", "mapping", "v1.2.0", package = "crate",
                        mustWork = TRUE)
 list.files(map_dir)
 #> [1] "mapping.csv" "README.md"   "stac.json"

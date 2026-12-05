@@ -28,6 +28,32 @@ Rules:
   `compare.json` or a mapping version's `stac.json`, or changes what a mapping transform produces,
   is a new register or mapping version, even when no row changes.
 
+## mapping v1.2.0 (2026-12-05)
+
+A receipt's inputs reach the item, and the `assets` argument's own refusals are tabled
+([crate#88](https://github.com/NewGraphEnvironment/crate/issues/88),
+[crate#65](https://github.com/NewGraphEnvironment/crate/issues/65)). The rows for older records and
+the v1.1.0 `STAC item` rows are unchanged: every v1.1.0 case gives the same item under v1.2.0,
+with an empty `links` beside it. The form and the register are unchanged: `context.inputs` was
+already an open object, recorded and never identity.
+
+- Where an input was read from goes in `context.inputs.<name>.href`, and its size in
+  `context.inputs.<name>.bytes`. The URL is context, never identity: the input's identity stays in
+  `recipe.inputs.<name>`.
+- Three new rows: each input whose context records an `href` is a STAC link, `rel` `via`,
+  titled with the input's name, in the order of the names by code point. The `href` is an http,
+  https or s3 URL. It carries `file:checksum` (multihash) when the recipe identifies the input by its `sha256`,
+  and `file:size` when its bytes are recorded. An input with no `href`, or whose context entry is
+  not an object, is not linked, and `recipe.inputs` is read only for a linked input; a writer that
+  must not publish where an input lives leaves its `href` out.
+- The relation is IANA's `via` (the source of the information), not STAC's `derived_from`, which
+  names a STAC entity and which clients resolve as one.
+- The file extension is listed when a link carries a `file:` field, as well as an asset.
+- New refusal codes: `input_href_not_string`, `input_href_not_url`, `input_not_in_recipe`,
+  `input_sha256_not_sha256` and `input_bytes_not_whole`; and `assets_not_named` and `href_empty`, which crate's code already
+  raised and the table and the vectors lacked.
+- `stac.json`'s `expected` gains `links`, an array.
+
 ## mapping v1.1.0 (2026-11-10)
 
 The `STAC item` rows now say what an implementation must do where v1.0.0 was silent, and
