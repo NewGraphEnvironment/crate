@@ -57,11 +57,13 @@ A SHA-256 is exactly 64 lower-case ASCII hex digits: a pattern that also matches
 newline (Python's `$` with `re.match`) or any Unicode digit (`\d`) is not enough.
 
 **Links.** Each input whose `context.inputs.<name>` records an `href` is a link `{rel:
-"derived_from", href, title: <name>}`, in the order of the names by Unicode code point (UTF-8 byte
+"via", href, title: <name>}`, in the order of the names by Unicode code point (UTF-8 byte
 order, which is what Python's `sorted` and R's radix sort give). It carries `file:checksum`, the
 multihash of `recipe.inputs.<name>.sha256`, only when the recipe identifies the input by its
 sha256, and `file:size` only when `context.inputs.<name>.bytes` is recorded. The file extension is
-listed when an asset or a link carries a `file:` field.
+listed when an asset or a link carries a `file:` field. The relation is IANA's `via`, "the source of
+the information", not STAC's `derived_from`, which names a STAC entity: a client resolving
+`derived_from` links as items (pystac's `Item.get_derived_from()`) would fail on a source file.
 
 What is read, in this order, for each name of `context.inputs` (itself an object, or refused):
 the entry, which when it is not an object records no href and is skipped, since `context.inputs`

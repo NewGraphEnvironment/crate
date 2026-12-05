@@ -79,8 +79,8 @@ test_that("every released contract file has the bytes it was released with", {
     "mapping/v1.0.0/mapping.csv" = "d71d34d1681ec126231d133c5191595d2bb842fa778465e60fb4ada7e1bd53ef",
     "mapping/v1.1.0/mapping.csv" = "796af7c73460ac74ea57ad30ea7edaf3d69d1c2b076e3a1aed18efcfd6c1e0db",
     "mapping/v1.1.0/stac.json" = "6cdeebdc99fcd8b2de35c1b3f55eb7d511de63b9ae1507f05542c001f5d2a267",
-    "mapping/v1.2.0/mapping.csv" = "3151f7ae0830816782ae0eba555098ce322d747c2aaf7dc821087a03ad0df1c9",
-    "mapping/v1.2.0/stac.json" = "439329bb98a6adf9c8315028805cfb7a5392fa1636a99931fbfb0963c5e60abb"
+    "mapping/v1.2.0/mapping.csv" = "2ab79e1157c21e6ec99c7007855507a9c472944ba83fd5f2ebf881909e12d340",
+    "mapping/v1.2.0/stac.json" = "009e7d2fd2162fe47814c93c79eb4c6ca10dfe84eee927d6c391fc190f356d70"
   )
   root <- system.file("extdata", "receipt", package = "crate", mustWork = TRUE)
   on_disk <- list.files(root, recursive = TRUE)
@@ -181,7 +181,7 @@ test_that("stac.json: the item fields each receipt maps to, or the code of its r
   receipt_only <- named[["the receipt asset alone: file:checksum, no file:size"]]$expected$assets$receipt
   expect_identical(names(receipt_only), "file:checksum")
   linked <- named[["an input with an href, sha256 and bytes: a link with file:checksum and file:size"]]
-  expect_identical(vapply(linked$expected$links, `[[`, "", "rel"), "derived_from")
+  expect_identical(vapply(linked$expected$links, `[[`, "", "rel"), "via")
   expect_identical(linked$expected$links[[1]][["file:checksum"]],
                    paste0("1220", linked$receipt$recipe$inputs$thumbnail$sha256))
 })

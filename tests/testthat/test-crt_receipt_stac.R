@@ -103,7 +103,7 @@ test_that("a field the item would publish is checked before it is mirrored", {
   expect_error(crt_receipt_stac(bad, assets = c(w = "walks.csv")), "sha256")
 })
 
-# An input with an href in context.inputs is published as a derived_from link (#88). The
+# An input with an href in context.inputs is published as a via link (#88). The
 # helper adds a source file the way a catalogue records one: its bytes' sha256 is identity,
 # its URL and size are context.
 thumb_href <- "https://example.org/thumbs/bc_1234_567.jpg"
@@ -126,10 +126,10 @@ code <- function(expr) {
   }, crate_stac_refused = function(e) e$code)
 }
 
-test_that("an input with an href becomes a derived_from link carrying its checksum and size", {
+test_that("an input with an href becomes a via link carrying its checksum and size", {
   r <- with_input(crt_receipt_read(wc()))
   s <- crt_receipt_stac(r)
-  expect_identical(s$links, list(list(rel = "derived_from", href = thumb_href, title = "thumbnail",
+  expect_identical(s$links, list(list(rel = "via", href = thumb_href, title = "thumbnail",
                                       `file:checksum` = paste0("1220", strrep("b", 64)),
                                       `file:size` = 51234L)))
   # A link's file fields alone declare the file extension
@@ -159,7 +159,7 @@ test_that("an input identified another way is linked without a checksum", {
   r <- with_input(crt_receipt_read(wc()), name = "fwa_stream_networks", bytes = NULL,
                   recipe = list(version_id = "3HL4kqtJlcpXroDTDmJ.rmSpXd3dIbrHY"))
   s <- crt_receipt_stac(r)
-  expect_identical(s$links, list(list(rel = "derived_from", href = thumb_href, title = "fwa_stream_networks")))
+  expect_identical(s$links, list(list(rel = "via", href = thumb_href, title = "fwa_stream_networks")))
   # No file field anywhere, so no file extension
   expect_false(url_file %in% s$stac_extensions)
 })

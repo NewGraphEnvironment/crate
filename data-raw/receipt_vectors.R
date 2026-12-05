@@ -428,7 +428,7 @@ stac <- list(
   empty_key(stac_case("recipe.code a repository with an empty name",
                       rehash(within_code(b1, "", list(commit = strrep("c", 40), dirty = FALSE, version = "9.9"))),
                       error = "repo_name_empty")),
-  # Inputs with an href, as derived_from links (#88)
+  # Inputs with an href, as via links (#88)
   stac_case("an input with an href, sha256 and bytes: a link with file:checksum and file:size", b1i),
   stac_case("an input whose bytes are not recorded: a link with no file:size", with_input(b1, bytes = NULL)),
   stac_case("an input with no href is not linked, and no link needs no file extension",

@@ -2061,7 +2061,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -2209,7 +2209,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
@@ -2493,7 +2493,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "fwa_stream_networks"
         }
@@ -2654,21 +2654,21 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/Z.jpg",
           "title": "Z",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "file:size": 51234
         },
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/a.jpg",
           "title": "a",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "file:size": 51234
         },
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/b.jpg",
           "title": "b",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -2842,7 +2842,7 @@
       },
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -3118,7 +3118,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -3536,21 +3536,21 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/z.jpg",
           "title": "z",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "file:size": 51234
         },
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/fullwidth.jpg",
           "title": "Ａ",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "file:size": 51234
         },
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/emoji.jpg",
           "title": "😀",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -18159,7 +18159,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:size": 51234
@@ -22367,7 +22367,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
@@ -22515,7 +22515,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
@@ -23179,7 +23179,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -23328,7 +23328,7 @@
       "assets": {},
       "links": [
         {
-          "rel": "derived_from",
+          "rel": "via",
           "href": "https://example.org/thumbs/bc_1234_567.jpg",
           "title": "thumbnail",
           "file:checksum": "1220bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",

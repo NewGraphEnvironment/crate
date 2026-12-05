@@ -27,7 +27,7 @@
 #'   list(<column> = 1e-9)), summary = list(<name> = 1e-6))`.
 #' * `context`: anything of `run` (identifiers), `session`, `inputs` (keyed by input
 #'   name: each input's own result, for reporting, and where it was read from, as `href`,
-#'   with its size, `bytes`, which [crt_receipt_stac()] publishes as a `derived_from` link),
+#'   with its size, `bytes`, which [crt_receipt_stac()] publishes as a `via` link),
 #'   `toolchain` and `time`. `time` defaults to now, in
 #'   UTC; `toolchain` is filled with R's version and, when loaded, GDAL's, terra's,
 #'   sf's and arrow's, and entries given here win. The host is recorded unless

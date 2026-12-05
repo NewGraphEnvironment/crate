@@ -223,7 +223,7 @@ def stac_fields(receipt, assets, receipt_asset, receipt_sha256, links=False):
             if name == "" or name not in inputs:
                 raise Refused("input_not_in_recipe")
             rin = block(inputs, name)
-            link = {"rel": "derived_from", "href": href, "title": name}
+            link = {"rel": "via", "href": href, "title": name}
             if "sha256" in rin:
                 sha = rin["sha256"]
                 if not (isinstance(sha, str) and SHA256.fullmatch(sha)):

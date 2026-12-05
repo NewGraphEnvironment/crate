@@ -69,7 +69,7 @@ error: the item would otherwise carry a guessed checksum or none.
 Never from a part, since a receipt is not one of its own parts, and with no
 \code{file:size}, deliberately: the digest identifies the bytes (crate#60).
 \item \code{links}: each input whose \verb{context.inputs.<name>} records an \code{href}, as a
-\code{derived_from} link titled with the input's name (crate#88), in the order of the
+\code{via} link titled with the input's name (crate#88), in the order of the
 names by code point. The href must be an absolute URI. It carries \code{file:checksum}
 (multihash) when \verb{recipe.inputs.<name>} identifies the input by its \code{sha256}, which
 must then hash exactly the bytes the href serves, and \code{file:size} when
@@ -95,7 +95,7 @@ s <- crt_receipt_stac(wc, assets = c(access = "access_check.csv"),
 s$properties
 str(s$assets)
 
-# An input whose context records where it was read from is linked as derived_from.
+# An input whose context records where it was read from is linked as via.
 # This one is identified by its version; one identified by its sha256 also carries
 # file:checksum, and a recorded size file:size
 r <- crt_receipt_read(wc)
