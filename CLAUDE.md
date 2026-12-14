@@ -10,15 +10,17 @@ Data governance repo for New Graph Environment — canonical schemas, data dicti
 - **Publisher for** reporting repos (via snapshot-parquet pattern)
 - **Cross-references** the internal database repo (schema contract), `link` / `fresh` (custom model producers), `compass` (values), `soul` (conventions)
 
-## Boundary with rfp (load-bearing)
+## Boundary with the form-tooling package, mm and the photo package (load-bearing)
 
-**rfp = tool plumbing. crate = declarative schemas + canonical data ops across all NGE domains.**
+**The form-tooling package = QGIS and file plumbing. mm = the Mergin Maps client. The photo package = photos and their metadata. crate = declarative schemas + canonical data ops across all NGE domains.**
 
-- rfp owns QGIS / Mergin / GPKG / GDAL / photo-file ops — gets field data INTO a canonical-shaped GPKG file in a staging area, then stops.
+- The form-tooling package owns QGIS / GPKG / GDAL ops — gets field data INTO a canonical-shaped GPKG file in a staging area, then stops. It reaches Mergin Maps through mm.
+- [mm](https://github.com/NewGraphEnvironment/mm) owns every read and write against Mergin Maps: projects, version history, changesets, file fetches and sync. A crate script that reads the sync service calls mm, as `data-raw/forms_read-history.R` does.
+- The photo package owns photos already on disk and their metadata (organise, clean, check). Its index, derive and link functions return rows of crate's `photo_files` and `photo_links` tables, conformed through `crt_schema_conform()`.
 - crate owns the schemas, dictionary, QC rules, normalization, dedup, cross-reference, canonical PostGIS load, export contracts, lookup tables, and lineage. Applies to ALL domains, not just field forms (lab returns, benthic, historical pre-Mergin data also flow through crate).
 - fpr stays as the fish-passage domain compute called by `crt_normalize()` / `crt_validate()` dispatch.
-- Dependency direction: `rfp → crate ← fpr ← link/fresh ← reporting`. No cycles.
-- Concretely: `rfp_form_wrangle/validate/export/db_load` move to `crt_normalize/validate/export/load`. rfp keeps `_source_*`, `_mergin_*`, `_qgs_*`, `_project_*`, `_form_create`, `_form_backup`, `_gpx_import`, `_photo_*`. Form templates: schema source-of-truth lives in crate; rfp's QML overlays decorate that schema for QGIS rendering.
+- Dependency direction: the form-tooling package imports crate and mm; the photo package and link import crate. crate imports none of them, and reaches mm only from `data-raw/forms_read-history.R`. No cycles.
+- Concretely: form wrangling, validation, export and database load belong in crate (the planned `crt_normalize/validate/export/load`), not the form-tooling package. Form templates: the form-tooling package's QML overlays decorate a form's schema for QGIS rendering; which form schemas crate's YAML is the source for, and which are still derived from the form builder's CSVs, is in Status below.
 
 ## Status
 
