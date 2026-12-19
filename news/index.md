@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.26.0 (2026-12-19)
 
 - `nge/habitat/fwa/v1/segment` gains an optional `mapping_code_barrier`
   column, directly after `access`: the barrier token of the species’
