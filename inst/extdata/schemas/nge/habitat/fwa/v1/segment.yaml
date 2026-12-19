@@ -156,13 +156,14 @@ canonical:
       required: false
       notes: >
         The barrier token of the species' mapping code, the second token of
-        <schema>.streams_mapping_code.mapping_code_<sp>: what the crossings
-        and dams downstream of an accessible segment are. In link's shipped
-        rules: NONE (none of them counts as a barrier), MODELLED (a modelled
-        crossing), ASSESSED (a PSCIS crossing), DAM, or REMEDIATED (the next
-        one down is a crossing that has been fixed and is passable; a barrier
-        further down is then not named). A bundle's own rules decide which, so
-        the set is not closed. Crossings and dams do not change access. NA
+        <schema>.streams_mapping_code.mapping_code_<sp>: one word on the
+        crossings and dams downstream of an accessible segment. link's shipped
+        rules write NONE, MODELLED, ASSESSED, DAM or REMEDIATED (a fixed,
+        passable crossing, not a barrier). When each is written, which differs
+        between resident and anadromous species, is the build's
+        parameters_mapping_code_rules.csv; a bundle can write others, so the
+        set is not closed. One token does not name every barrier: any but NONE
+        can leave one unnamed. Crossings and dams do not change access. NA
         where access is 0, where the code carries no barrier token; where the
         build wrote no mapping codes; and in parts exported before the column
         was added (link#630), which a loader reads as NA. Read access to tell
