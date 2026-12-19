@@ -1,5 +1,15 @@
 # Changelog
 
+## crate (development version)
+
+- `nge/habitat/fwa/v1/segment` gains an optional `mapping_code_barrier`
+  column, directly after `access`: the barrier token of the species’
+  mapping code, one word on the crossings and dams downstream of an
+  accessible segment (`NONE`, `MODELLED`, `ASSESSED`, `DAM` or
+  `REMEDIATED` under link’s shipped rules). The column is added to v1,
+  so a part written before it still conforms and a loader reads it there
+  as NA (NewGraphEnvironment/link#630).
+
 ## crate 0.25.0 (2026-12-05)
 
 - Receipt mapping v1.2.0: where an input was fetched goes in
