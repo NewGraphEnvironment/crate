@@ -163,11 +163,10 @@ canonical:
         between resident and anadromous species, is the build's
         parameters_mapping_code_rules.csv; a bundle can write others, so the
         set is not closed. One token does not name every barrier: any but NONE
-        can leave one unnamed. Crossings and dams do not change access. NA
-        where access is 0, where the code carries no barrier token; where the
-        build wrote no mapping codes; and in parts exported before the column
-        was added (link#630), which a loader reads as NA. Read access to tell
-        the first from the others.
+        can leave one unnamed. NA where access is 0, where the code carries no
+        barrier token; where the build wrote no mapping codes; and in parts
+        exported before the column was added (link#630), which a loader reads
+        as NA. Read access to tell the first from the others.
     - name: accessible_ratio_gradient
       type: double
       required: true

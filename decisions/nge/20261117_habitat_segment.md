@@ -29,8 +29,7 @@ NewGraphEnvironment/link#333, and NewGraphEnvironment/link#423, which adds an
   dataset-ID decision allows ("a renamed or redefined column is a new version").
 - `mapping_code_barrier` (2026-12-19, NewGraphEnvironment/link#630) is added to
   v1 the same way: the barrier token of the species' mapping code, so a map can
-  draw the crossings and dams below an accessible segment, on which `access`
-  says nothing, because they do not change it. It sits directly after
+  draw the crossings and dams below an accessible segment. It sits directly after
   `access`, and its values are not enumerated, because a link bundle's own rules
   name them.
 - `schema_only`: crate never reads the export; link writes it and conforms its
