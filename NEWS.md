@@ -1,3 +1,7 @@
+# crate (development version)
+
+- `nge/habitat/fwa/v1/segment` gains an optional `mapping_code_barrier` column, directly after `access`: the barrier token of the species' mapping code, which names the human-made barrier downstream of an accessible segment (`NONE`, `MODELLED`, `ASSESSED`, `DAM` or `REMEDIATED` under link's shipped rules). `access` reads natural barriers only, so a map could not draw what a crossing changes. The column is added to v1, so a part written before it still conforms and a loader reads it there as NA (NewGraphEnvironment/link#630).
+
 # crate 0.25.0 (2026-12-05)
 
 - Receipt mapping v1.2.0: where an input was fetched goes in `context.inputs.<name>.href`, and its size in `context.inputs.<name>.bytes`, both context and never identity. `crt_receipt_stac()` publishes each input that has an `href` as an item link with rel `via`, carrying `file:checksum` when the recipe identifies the input by its `sha256` and `file:size` when its bytes are recorded, so a STAC client sees an item's source without opening the receipt. An `href` must be a public `http`, `https` or `s3` URL; the form and the register are unchanged ([#88](https://github.com/NewGraphEnvironment/crate/issues/88)).

@@ -27,6 +27,11 @@ NewGraphEnvironment/link#333, and NewGraphEnvironment/link#423, which adds an
   published before it lacks the column, and the loader reads it there as NA.
   No column was renamed or redefined, so the schema version stays, as the
   dataset-ID decision allows ("a renamed or redefined column is a new version").
+- `mapping_code_barrier` (2026-12-19, NewGraphEnvironment/link#630) is added to
+  v1 the same way: the barrier token of the species' mapping code, so a map can
+  draw which human-made barrier lies below an accessible segment, which `access`
+  (natural barriers only) does not say. It sits directly after `access`, and
+  its values are not enumerated, because a link bundle's own rules name them.
 - `schema_only`: crate never reads the export; link writes it and conforms its
   rows to the declared names, order and types.
 

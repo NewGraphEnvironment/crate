@@ -151,6 +151,21 @@ canonical:
         blocked segment writes 1, not 2, until the group is re-modelled. NA
         where the build wrote no streams_access, and in parts exported before
         the column was added (link#423), which a loader reads as NA.
+    - name: mapping_code_barrier
+      type: string
+      required: false
+      notes: >
+        The barrier token of the species' mapping code, the second token of
+        <schema>.streams_mapping_code.mapping_code_<sp>: what human-made
+        barrier lies downstream of an accessible segment. In link's shipped
+        rules, NONE, MODELLED (a modelled crossing), ASSESSED (a PSCIS
+        crossing), DAM or REMEDIATED; a bundle's own rules decide which, so
+        the set is not closed. A human-made barrier never changes access. NA
+        where access is 0 (a natural barrier to the species lies downstream,
+        and the mapping code is empty), where the build wrote no mapping
+        codes, and in parts exported before the column was added (link#630),
+        which a loader reads as NA. Read access to tell the first from the
+        others.
     - name: accessible_ratio_gradient
       type: double
       required: true
