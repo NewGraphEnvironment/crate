@@ -38,6 +38,18 @@ mapping to the bucket and the database written down per dataset.
 - The version in the ID is the *schema* version. Data are overwritten within
   it; a renamed or redefined column is a new version and a new YAML beside the
   old one, which stays for readers of the old files.
+- **A correction stays inside the version** (added 2026-12-25, crate#98). A
+  column is published for a quantity (a segment's upstream area) and made by a
+  recipe (the area at its polygon's outlet). Where the recipe gives some rows
+  another thing than that quantity, mending those rows does not redefine the
+  column: its readers want the mended value at the address they already read,
+  and the column's note says how each row is now made. A column whose quantity
+  changes is redefined, and is a new version. It is a correction only when
+  the column's name, type and units stay, every row outside the fault keeps its
+  value, and the rows that changed can be told apart in the data, by an optional
+  column where nothing already there does it. The publisher keeps the earlier
+  parts until every dataset made from the same quantity is mended too.
+  The first is `log_area` in `catchment/fwa/v1/segment_traits`.
 - The Hive keys in the published path (`scenario`, `forcing`, `source`) are
   described, not declared: they are not columns in the files, and
   `crt_schema_conform()` is applied to a file's frame before it is written.

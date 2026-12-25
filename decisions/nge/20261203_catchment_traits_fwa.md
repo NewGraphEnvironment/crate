@@ -52,9 +52,39 @@ predicts, and a network model needs one prediction point per segment.
 
 - wet's build conforms each part with
   `crt_schema_conform(df, "nge", "catchment/fwa/v1/segment_traits")`.
-- New traits are new columns; a redefined trait is a new version.
+- New traits are new columns; a redefined trait is a new version, and a trait
+  mended where it was wrong is a correction inside the version, by the rule in
+  `20261012_dataset_id_keys.md`.
+
+## Correction, 2026-12-25: the area of a segment measured further down its river
+
+`log_area` was the area at the outlet of the polygon the lookup gives a
+segment. On 53,833 main-flow segments (1.2 %) the segment is on that polygon's own
+line and the polygon is coded further down the river, so the area was not the
+segment's: over 5 % off the main-flow tree's on 37,102 of them, more than double
+it on 7,415 (NewGraphEnvironment/wet#364). They
+take the main-flow tree's area at the segment, and the new optional column
+`area_source`, directly after `log_area`, reads `mainflow_tree` there,
+`polygon` on every other segment that has a polygon, and NA on one that has
+none. This is a correction inside `v1`: the trait is published as the area
+upstream of the segment, the polygon was the way to it, and every other row
+keeps its value.
+
+- **`area_source`, not `log_area_source`.** crate names such a column
+  `<column>_source` (`channel_width_source`), but the two segment discharge
+  tables are to carry the same mark and have no area column. One name serves
+  all three.
+- **The other seven traits stay the polygon's**, so a marked row holds an area at
+  the segment beside means and shares at the polygon's outlet. Blanking them
+  was the alternative, and would have taken those seven from 52,280 segments
+  where they are usable.
+- **Along a river, area can still fall going downstream**, by over 1 % at 1,773
+  places in place of 4,053: 1,411 of the old falls are left, and 362 are new,
+  where a segment with the tree's area meets one with its polygon's. On 812
+  of the marked segments the tree's own area is an estimate, a share of a polygon by length.
 
 ## References
 
-- NewGraphEnvironment/crate#85
-- NewGraphEnvironment/wet#249, NewGraphEnvironment/wet#270
+- NewGraphEnvironment/crate#85, NewGraphEnvironment/crate#98
+- NewGraphEnvironment/wet#249, NewGraphEnvironment/wet#270, NewGraphEnvironment/wet#364,
+  NewGraphEnvironment/wet#373
