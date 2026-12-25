@@ -5,7 +5,8 @@ description: >
   (NewGraphEnvironment/wet#249) as Hive-partitioned parquet at
   s3://fresh-bc/catchment/fwa/v1/segment_traits/. The traits are the ones
   wet's whole-station temperature baseline reads at its stations, computed by
-  the same recipe, so a model fitted at stations can be run at any segment.
+  the same recipe but for log_area where area_source is mainflow_tree, so a
+  model fitted at stations can be run at any segment that has them.
   The file_name is the dataset ID; the S3 prefix derives from it.
 
   One row per segment of whse_basemapping.fwa_stream_networks_sp, every
@@ -18,15 +19,23 @@ description: >
 
   A segment's traits are those of the fundamental watershed polygon
   whse_basemapping.fwa_streams_watersheds_lut gives it, over everything upstream of
-  that polygon's outlet (fwapg's FWA_Upstream), so segments that share a
-  polygon share their traits. The five averaged traits are area-weighted
+  that polygon's outlet (fwapg's FWA_Upstream), with one exception, the upstream
+  area of a segment that is on its polygon's own line and whose polygon is
+  coded further down that river. A polygon
+  can span several of a river's local codes and carries the lowest, so a
+  segment partway up it lies above the outlet the polygon's area is measured
+  at. Such a segment's log_area is the area at the segment, from
+  whse_basemapping.fwa_stream_networks_mainflow_tree, and its area_source says
+  so; its other seven traits stay the polygon's. Segments that share a polygon
+  so share those seven, and share log_area where area_source is polygon. The five averaged traits are area-weighted
   means on one 30-arcsecond grid (the DEM, the cells' BC Albers coordinates
   and the 1981-2010 ERA5-Land snow normals) over the part of the upstream area
   on wet's water balance analysis mask: cells where every one of the balance's
   layers has a value, the BC hydrologic zones among them, so the mask stops at
   the BC border. Snow normals are filled onto the mask from neighbouring cells
-  where ERA5-Land has none (the coast). log_area, glacier and lake_cover are
-  over the whole upstream area.
+  where ERA5-Land has none (the coast). glacier and lake_cover are shares of
+  the whole upstream area at the polygon's outlet, whatever area_source says,
+  as bc_fraction and coverage are.
 
   This dataset has no time step: its unit_timebase name says the feature a
   row describes and what it holds. The reasons are in
@@ -47,7 +56,8 @@ canonical:
       type: integer
       required: true
       notes: >
-        The fundamental watershed polygon the traits are read at, the one
+        The fundamental watershed polygon the traits are read at (but for
+        log_area where area_source is mainflow_tree), the one
         fwa_streams_watersheds_lut gives the segment. NA where trait_status is
         no_watershed.
     - name: trait_status
@@ -103,12 +113,31 @@ canonical:
     - name: log_area
       type: double
       required: true
-      notes: log10 of the upstream area, km2, accumulated over the FWA fundamental watershed polygons.
+      notes: >
+        log10 of the segment's upstream area, km2 (another line's where
+        trait_status is other_line). Accumulated over the FWA
+        fundamental watershed polygons to the outlet of the segment's polygon,
+        or, where the segment is on that polygon's own line and the polygon is
+        coded further down the river (area_source is mainflow_tree), the
+        main-flow tree's area at the segment.
+    - name: area_source
+      type: string
+      required: false
+      notes: >
+        Where log_area comes from. polygon: accumulated over the fundamental
+        watershed polygons, at the outlet of watershed_feature_id.
+        mainflow_tree: upstream_area_ha of
+        whse_basemapping.fwa_stream_networks_mainflow_tree at the segment,
+        given where the segment is on its polygon's own line and the polygon's
+        local code sorts below the segment's. NA where trait_status is
+        no_watershed. A part written before the column has none, and its
+        log_area is the polygon's on every row.
     - name: glacier
       type: double
       required: true
       notes: >
-        FWA glacier area upstream as a share of the upstream area, published
+        FWA glacier area upstream as a share of the upstream area, both at the
+        outlet of watershed_feature_id whatever area_source says, published
         as computed and not clamped to 1.
     - name: lake_cover
       type: double

@@ -1,3 +1,7 @@
+# crate (development version)
+
+- `nge/catchment/fwa/v1/segment_traits` gains an optional `area_source` column, directly after `log_area`: `polygon` where the segment's upstream area is accumulated over the fundamental watersheds to its polygon's outlet, `mainflow_tree` where the segment is on that polygon's own line, the polygon is coded further down the river, and the area is the main-flow tree's at the segment. The column is added to v1, so a part written before it still conforms. `decisions/nge/20261012_dataset_id_keys.md` now says when mending a published column is a correction inside its version ([#98](https://github.com/NewGraphEnvironment/crate/issues/98)).
+
 # crate 0.26.0 (2026-12-19)
 
 - `nge/habitat/fwa/v1/segment` gains an optional `mapping_code_barrier` column, directly after `access`: the barrier token of the species' mapping code, one word on the crossings and dams downstream of an accessible segment (`NONE`, `MODELLED`, `ASSESSED`, `DAM` or `REMEDIATED` under link's shipped rules). The column is added to v1, so a part written before it still conforms and a loader reads it there as NA (NewGraphEnvironment/link#630).
