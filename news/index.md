@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.27.0 (2026-12-25)
 
 - `nge/catchment/fwa/v1/segment_traits` gains an optional `area_source`
   column, directly after `log_area`: `polygon` where the segment’s
