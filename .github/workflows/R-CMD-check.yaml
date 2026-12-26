@@ -28,15 +28,15 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
 
-      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         id: deps
         with:
           extra-packages: any::rcmdcheck
@@ -47,7 +47,7 @@ jobs:
       # `_R_CHECK_CRAN_INCOMING_` and `_R_CHECK_FORCE_SUGGESTS_` false) when this was
       # added, so the stronger gate costs nothing today and
       # catches the next warning rather than passing over it.
-      - uses: r-lib/actions/check-r-package@v2
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual")'

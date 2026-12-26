@@ -19,3 +19,5 @@
 ^pkgdown$
 ^CITATION\.cff$
 ^research$
+^\.pre-commit-config\.yaml$
+^\.gitleaks\.toml$
