@@ -27,13 +27,13 @@ description: >
   of the 365 days.
 
   A segment's values come through the fundamental watershed polygon
-  whse_basemapping.fwa_streams_watersheds_lut gives it. Where a segment is on
-  that polygon's own line and the polygon is coded further down the river, the
-  polygon's area is not the segment's: `area_source` reads mainflow_tree, and
-  the row stands on the main-flow tree's upstream area at the segment. There
-  wet_balance's q_m3s is the polygon's flow times the tree's area over the
-  polygon's (the polygon's depth of runoff over the segment's own area), and
-  pcic_routed's runoff_mm is its flow over the tree's area.
+  whse_basemapping.fwa_streams_watersheds_lut gives it, whose outlet is not
+  always at the segment. Where the segment is on that polygon's own line and
+  the polygon is coded further down the river, wet_balance's q_m3s is the
+  polygon's depth of runoff over the segment's own upstream area, taken from
+  whse_basemapping.fwa_stream_networks_mainflow_tree, and `area_source` says
+  so. pcic_routed's rows there still stand on the area at the polygon's outlet,
+  flow and depth alike.
 
 canonical:
   shape: long
@@ -56,19 +56,22 @@ canonical:
       type: double
       required: true
       notes: >
-        Runoff depth over the segment's upstream area on the day, mm/day. For
-        wet_balance it is the depth over everything upstream of the polygon's
-        outlet, whatever area_source says, and a month's days sum to its
-        segment_monthly runoff_mm, except in February, where they sum to
-        28/28.25 of it (the monthly depth is over 28.25 days). For pcic_routed
-        it is q_m3s over the area area_source names, and NA off the
-        watershed's own line, where the only area available is another line's.
+        Runoff depth over the upstream area on the day, mm/day. For wet_balance it is
+        the depth over everything upstream of the polygon's outlet, whatever
+        area_source says. A
+        month's days sum to its segment_monthly runoff_mm, except in February,
+        where they sum to 28/28.25 of it (the monthly depth is over 28.25
+        days). For pcic_routed it is q_m3s over that
+        area, and NA off the watershed's own line, where the only area
+        available is another line's.
     - name: q_m3s
       type: double
       required: true
       notes: >
-        Mean discharge on the day, m3/s. For wet_balance it is runoff_mm over
-        the area area_source names; for pcic_routed it uses no area.
+        Mean discharge on the day, m3/s. For wet_balance it is runoff_mm
+        over the area area_source names. For pcic_routed, the flow a segment
+        gets from the ground between PCIC's outlets is shared out by the area
+        at the polygon's outlet.
     - name: coverage
       type: double
       required: true
@@ -80,14 +83,17 @@ canonical:
       type: string
       required: false
       notes: >
-        The upstream area the row stands on, the same in every row of a
-        segment. polygon: accumulated over the fundamental watershed polygons,
-        at the outlet of the polygon fwa_streams_watersheds_lut gives the
-        segment. mainflow_tree: upstream_area_ha of
-        whse_basemapping.fwa_stream_networks_mainflow_tree at the segment,
-        given where the segment is on its polygon's own line and the polygon's
-        local code sorts below the segment's. A part written before the column
-        has none, and each of its rows stands on the polygon's area.
+        The upstream area the row's q_m3s stands on. polygon: accumulated over
+        the fundamental watershed polygons to the outlet of the polygon
+        fwa_streams_watersheds_lut gives the segment, which is another line's
+        where the segment is off that polygon's own line (side channels and
+        connectors). mainflow_tree: upstream_area_ha of
+        whse_basemapping.fwa_stream_networks_mainflow_tree at the segment, on
+        the wet_balance rows of a segment that is on its polygon's own line
+        and whose polygon's local code sorts below its own. A pcic_routed row
+        reads polygon on every segment, those among them. A part written
+        before the column has none, and each of its rows stands on the
+        polygon's area.
     - name: period
       type: string
       required: true
