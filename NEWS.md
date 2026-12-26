@@ -1,6 +1,7 @@
-# crate (development version)
+# crate 0.28.0 (2026-12-26)
 
 - `nge/discharge/fwa/v1/segment_monthly` and `nge/discharge/fwa/v1/segment_daily` gain an optional `area_source` column, directly after `coverage`: the upstream area behind the water balance's `q_m3s` and routed PCIC's `runoff_mm`. It reads `polygon` for the area at the outlet of the segment's polygon, and `mainflow_tree` on the water balance's rows where the segment is on that polygon's own line and the polygon is coded further down the river: there the flow is the polygon's depth of runoff over the main-flow tree's area at the segment. Routed PCIC's rows read `polygon` throughout. The column is added to v1, so a part written before it still conforms ([#100](https://github.com/NewGraphEnvironment/crate/issues/100)).
+- Development only: the workflows' actions are pinned to a commit, and a pre-commit hook scans for secrets.
 
 # crate 0.27.0 (2026-12-25)
 
