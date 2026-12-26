@@ -85,12 +85,14 @@ the segment, and the new optional column `area_source`, directly after
 - **The balance keeps the polygon's depth of runoff.** Its `runoff_mm` and
   `coverage` are still those of everything upstream of the polygon's outlet,
   since nothing works out the segment's own.
-- **`pcic_routed` is not mended yet.** fwapg shares PCIC's flow out along a river
-  by the same polygon areas (NewGraphEnvironment/fwapg#68), so its flow and its
-  depth on those segments both stand at the polygon's outlet, and its rows read
-  `polygon`. Dividing that flow by the segment's own area would have given a
-  depth of neither place. For the same reason `pick` is made on both flows at
-  the polygon's outlet.
+- **`pcic_routed` is not adjusted yet.** Between PCIC's outlets fwapg shares its
+  flow out along a river by the same polygon areas
+  (NewGraphEnvironment/fwapg#68), so most of its flows on those segments are at
+  the polygon's outlet, as the area its depth is over is. Dividing them by the
+  segment's own area would have given a depth of neither place. Where a segment
+  holds one of PCIC's own outlets the flow is PCIC's and only the depth is over
+  the polygon's area. Its rows read `polygon`, and `pick` compares its flow with
+  the balance's at the polygon's outlet.
 - **`watershed_monthly` has no such column:** its rows are the polygons.
 
 ## References

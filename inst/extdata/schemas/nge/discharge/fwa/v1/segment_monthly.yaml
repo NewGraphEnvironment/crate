@@ -24,8 +24,10 @@ description: >
   the polygon is coded further down the river, wet_balance's q_m3s is the
   polygon's depth of runoff over the segment's own upstream area, taken from
   whse_basemapping.fwa_stream_networks_mainflow_tree, and `area_source` says
-  so. pcic_routed's rows there still stand on the area at the polygon's outlet,
-  flow and depth alike.
+  so. pcic_routed's rows there are not adjusted: runoff_mm is over the area at
+  the polygon's outlet, and so is the share of local flow in q_m3s, except on a
+  segment that holds one of PCIC's own outlets, where q_m3s is PCIC's flow.
+
 
 canonical:
   shape: long
@@ -46,20 +48,20 @@ canonical:
       type: double
       required: true
       notes: >
-        Runoff depth over the upstream area in the month (or year),
-        mm. For wet_balance it is
-        the depth over everything upstream of the polygon's outlet, whatever
-        area_source says. For pcic_routed it is q_m3s over that
-        area, and NA off the watershed's own line, where the only area
+        Runoff depth over the upstream area in the month (or year), mm. For
+        wet_balance it is the depth over everything upstream of the polygon's
+        outlet, whatever area_source says. For pcic_routed it is q_m3s over
+        that area, and NA off the watershed's own line, where the only area
         available is another line's.
     - name: q_m3s
       type: double
       required: true
       notes: >
-        Mean discharge in the month (or year), m3/s. For wet_balance it is runoff_mm
-        over the area area_source names. For pcic_routed, the flow a segment
-        gets from the ground between PCIC's outlets is shared out by the area
-        at the polygon's outlet.
+        Mean discharge in the month (or year), m3/s. For wet_balance it is
+        runoff_mm over the area area_source names. For pcic_routed it is PCIC's
+        own flow on a segment that holds one of its outlets; between outlets,
+        the flow from the ground between them is shared out by the area at the
+        polygon's outlet.
     - name: coverage
       type: double
       required: true
@@ -71,17 +73,17 @@ canonical:
       type: string
       required: false
       notes: >
-        The upstream area the row's q_m3s stands on. polygon: accumulated over
-        the fundamental watershed polygons to the outlet of the polygon
+        The upstream area a wet_balance row's q_m3s, or a pcic_routed row's
+        runoff_mm, is worked out over. polygon: accumulated over the
+        fundamental watershed polygons to the outlet of the polygon
         fwa_streams_watersheds_lut gives the segment, which is another line's
         where the segment is off that polygon's own line (side channels and
         connectors). mainflow_tree: upstream_area_ha of
         whse_basemapping.fwa_stream_networks_mainflow_tree at the segment, on
-        the wet_balance rows of a segment that is on its polygon's own line
-        and whose polygon's local code sorts below its own. A pcic_routed row
-        reads polygon on every segment, those among them. A part written
-        before the column has none, and each of its rows stands on the
-        polygon's area.
+        the wet_balance rows of a segment that is on its polygon's own line and
+        whose polygon's local code sorts below its own. A pcic_routed row reads
+        polygon on every segment, those among them. A part written before the
+        column has none, and reads as polygon on every row.
     - name: period
       type: string
       required: true
@@ -95,10 +97,10 @@ canonical:
       notes: >
         TRUE on the default source for this segment, the same source in all 13
         months; exactly one row per segment, month and scenario is TRUE. The
-        rule is wet's wet_source_pick() (NewGraphEnvironment/wet#57), on the
-        two flows at the polygon's outlet, whatever area_source says. It is
-        computed across every source of a scenario, so a new source means
-        rewriting every source's files.
+        rule is wet's wet_source_pick() (NewGraphEnvironment/wet#57), comparing
+        pcic_routed's flow with wet_balance's at the polygon's outlet, whatever
+        area_source says. It is computed across every source of a scenario, so
+        a new source means rewriting every source's files.
 
 decisions:
   - decisions/nge/20261012_dataset_id_keys.md
