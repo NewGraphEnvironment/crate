@@ -1,3 +1,7 @@
+# crate (development version)
+
+- `nge/discharge/fwa/v1/segment_monthly` and `nge/discharge/fwa/v1/segment_daily` gain an optional `area_source` column, directly after `coverage`: `polygon` where a row stands on the upstream area at the outlet of the segment's polygon, `mainflow_tree` where the segment is on that polygon's own line, the polygon is coded further down the river, and the row stands on the main-flow tree's area at the segment. There the water balance's flow is the polygon's depth of runoff over the segment's own area, and routed PCIC's `runoff_mm` is its flow over that area. The column is added to v1, so a part written before it still conforms ([#100](https://github.com/NewGraphEnvironment/crate/issues/100)).
+
 # crate 0.27.0 (2026-12-25)
 
 - `nge/catchment/fwa/v1/segment_traits` gains an optional `area_source` column, directly after `log_area`: `polygon` where the segment's upstream area is accumulated over the fundamental watersheds to its polygon's outlet, `mainflow_tree` where the segment is on that polygon's own line, the polygon is coded further down the river, and the area is the main-flow tree's at the segment. The column is added to v1, so a part written before it still conforms. `decisions/nge/20261012_dataset_id_keys.md` now says when mending a published column is a correction inside its version ([#98](https://github.com/NewGraphEnvironment/crate/issues/98)).

@@ -49,7 +49,8 @@ mapping to the bucket and the database written down per dataset.
   value, and the rows that changed can be told apart in the data, by an optional
   column where nothing already there does it. The publisher keeps the earlier
   parts until every dataset made from the same quantity is mended too.
-  The first is `log_area` in `catchment/fwa/v1/segment_traits`.
+  The first is `log_area` in `catchment/fwa/v1/segment_traits`. The second, below, is the
+  segment discharge tables'.
 - The Hive keys in the published path (`scenario`, `forcing`, `source`) are
   described, not declared: they are not columns in the files, and
   `crt_schema_conform()` is applied to a file's frame before it is written.
@@ -70,7 +71,26 @@ mapping to the bucket and the database written down per dataset.
 - `crt_files(source = "nge")` now mixes table names (`track_sessions`) and
   dataset IDs. Both obey the path rule.
 
+## Correction, 2026-12-26: flow on a segment measured further down its river
+
+`segment_monthly` and `segment_daily` read a segment's upstream area at the
+outlet of the polygon the lookup gives it. On the segments
+`20261203_catchment_traits_fwa.md` describes, that outlet is further down the
+river. Their rows now stand on the main-flow tree's area at the segment, and the
+new optional column `area_source`, directly after `coverage`, reads
+`mainflow_tree` there and `polygon` on every other row.
+
+- **What moves on a marked row:** `wet_balance`'s `q_m3s`, `pcic_routed`'s
+  `runoff_mm`, and `pick` where the changed flow crosses its rule. Every other
+  value, and every other row, stays as it was.
+- **The balance keeps the polygon's depth of runoff.** Its `runoff_mm` and
+  `coverage` are still those of everything upstream of the polygon's outlet,
+  since nothing works out the segment's own; its flow is that depth over the
+  segment's own area.
+- **`watershed_monthly` has no such column:** its rows are the polygons.
+
 ## References
 
-- NewGraphEnvironment/crate#31
+- NewGraphEnvironment/crate#31, NewGraphEnvironment/crate#98, NewGraphEnvironment/crate#100
+- NewGraphEnvironment/wet#364, NewGraphEnvironment/wet#374
 - NewGraphEnvironment/wet#7 and wet's `research/discharge_publish.md`

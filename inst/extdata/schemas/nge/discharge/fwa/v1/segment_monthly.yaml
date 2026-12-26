@@ -18,6 +18,15 @@ description: >
   fwa_watershed_code), sorted by watershed_group_code so a one-group read
   prunes on row-group statistics.
 
+  A segment's values come through the fundamental watershed polygon
+  whse_basemapping.fwa_streams_watersheds_lut gives it. Where a segment is on
+  that polygon's own line and the polygon is coded further down the river, the
+  polygon's area is not the segment's: `area_source` reads mainflow_tree, and
+  the row stands on the main-flow tree's upstream area at the segment. There
+  wet_balance's q_m3s is the polygon's flow times the tree's area over the
+  polygon's (the polygon's depth of runoff over the segment's own area), and
+  pcic_routed's runoff_mm is its flow over the tree's area.
+
 canonical:
   shape: long
   cols:
@@ -38,18 +47,36 @@ canonical:
       required: true
       notes: >
         Runoff depth over the segment's upstream area in the month (or year),
-        mm. NA for a routed row off its watershed's own line, where the only
-        area available is another line's.
+        mm. For wet_balance it is the depth over everything upstream of the
+        polygon's outlet, whatever area_source says. For pcic_routed it is
+        q_m3s over the area area_source names, and NA off the watershed's own
+        line, where the only area available is another line's.
     - name: q_m3s
       type: double
       required: true
-      notes: Mean discharge in the month (or year), m3/s.
+      notes: >
+        Mean discharge in the month (or year), m3/s. For wet_balance it is
+        runoff_mm over the area area_source names; for pcic_routed it uses no
+        area.
     - name: coverage
       type: double
       required: true
       notes: >
-        Share of the upstream area the balance's inputs cover, 0-1. NA for
-        routed rows, which have no such share.
+        Share of the upstream area the balance's inputs cover, 0-1, at the
+        polygon's outlet whatever area_source says. NA for routed rows, which
+        have no such share.
+    - name: area_source
+      type: string
+      required: false
+      notes: >
+        The upstream area the row stands on, the same in every row of a
+        segment. polygon: accumulated over the fundamental watershed polygons,
+        at the outlet of the polygon fwa_streams_watersheds_lut gives the
+        segment. mainflow_tree: upstream_area_ha of
+        whse_basemapping.fwa_stream_networks_mainflow_tree at the segment,
+        given where the segment is on its polygon's own line and the polygon's
+        local code sorts below the segment's. A part written before the column
+        has none, and each of its rows stands on the polygon's area.
     - name: period
       type: string
       required: true
