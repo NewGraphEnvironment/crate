@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.28.0 (2026-12-26)
 
 - `nge/discharge/fwa/v1/segment_monthly` and
   `nge/discharge/fwa/v1/segment_daily` gain an optional `area_source`
@@ -14,6 +14,8 @@
   `polygon` throughout. The column is added to v1, so a part written
   before it still conforms
   ([\#100](https://github.com/NewGraphEnvironment/crate/issues/100)).
+- Development only: the workflows’ actions are pinned to a commit, and a
+  pre-commit hook scans for secrets.
 
 ## crate 0.27.0 (2026-12-25)
 
