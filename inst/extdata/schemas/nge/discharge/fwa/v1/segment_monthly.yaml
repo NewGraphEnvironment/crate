@@ -26,7 +26,7 @@ description: >
   whse_basemapping.fwa_stream_networks_mainflow_tree, and `area_source` says
   so. pcic_routed's rows there are not adjusted: runoff_mm is over the area at
   the polygon's outlet, and so is the share of local flow in q_m3s, except on a
-  segment that holds one of PCIC's own outlets, where q_m3s is PCIC's flow.
+  segment that holds one of PCIC's own outlets, where the share is the whole.
 
 
 canonical:
@@ -58,10 +58,10 @@ canonical:
       required: true
       notes: >
         Mean discharge in the month (or year), m3/s. For wet_balance it is
-        runoff_mm over the area area_source names. For pcic_routed it is PCIC's
-        own flow on a segment that holds one of its outlets; between outlets,
-        the flow from the ground between them is shared out by the area at the
-        polygon's outlet.
+        runoff_mm over the area area_source names. For pcic_routed it is the
+        flow of PCIC's outlets above the segment, if any, plus a share, by the
+        area at the polygon's outlet, of the flow generated between them and
+        the next outlet down; on a segment that holds an outlet, all of it.
     - name: coverage
       type: double
       required: true
