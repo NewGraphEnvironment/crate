@@ -147,7 +147,7 @@ digest <- crt_receipt_write(
   publish = TRUE
 )
 digest
-#> [1] "4fe6277728cf4d5bc51f7a9a70413e0a4e1d38ef14a65314611f9ba704bf337a"
+#> [1] "3b921060821e501ac16c823fb1c7255877c822a66f4fc7fad43f8e6908a01cd1"
 crt_receipt_read(dir)$recipe$recipe_id
 #> [1] "b61eb32306d67d8bcef8c87fed32aeff3681251bb70464956787675e901cd09b"
 ```

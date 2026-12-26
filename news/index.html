@@ -33,6 +33,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="crate-development-version">crate (development version)<a class="anchor" aria-label="anchor" href="#crate-development-version"></a></h2>
+<ul><li>
+<code>nge/discharge/fwa/v1/segment_monthly</code> and <code>nge/discharge/fwa/v1/segment_daily</code> gain an optional <code>area_source</code> column, directly after <code>coverage</code>: the upstream area behind the water balance’s <code>q_m3s</code> and routed PCIC’s <code>runoff_mm</code>. It reads <code>polygon</code> for the area at the outlet of the segment’s polygon, and <code>mainflow_tree</code> on the water balance’s rows where the segment is on that polygon’s own line and the polygon is coded further down the river: there the flow is the polygon’s depth of runoff over the main-flow tree’s area at the segment. Routed PCIC’s rows read <code>polygon</code> throughout. The column is added to v1, so a part written before it still conforms (<a href="https://github.com/NewGraphEnvironment/crate/issues/100" class="external-link">#100</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.27.0" id="crate-0270-2026-12-25">crate 0.27.0 (2026-12-25)<a class="anchor" aria-label="anchor" href="#crate-0270-2026-12-25"></a></h2>
 <ul><li>
 <code>nge/catchment/fwa/v1/segment_traits</code> gains an optional <code>area_source</code> column, directly after <code>log_area</code>: <code>polygon</code> where the segment’s upstream area is accumulated over the fundamental watersheds to its polygon’s outlet, <code>mainflow_tree</code> where the segment is on that polygon’s own line, the polygon is coded further down the river, and the area is the main-flow tree’s at the segment. The column is added to v1, so a part written before it still conforms. <code>decisions/nge/20261012_dataset_id_keys.md</code> now says when mending a published column is a correction inside its version (<a href="https://github.com/NewGraphEnvironment/crate/issues/98" class="external-link">#98</a>).</li>
