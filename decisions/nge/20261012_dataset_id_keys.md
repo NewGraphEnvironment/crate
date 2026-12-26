@@ -49,7 +49,8 @@ mapping to the bucket and the database written down per dataset.
   value, and the rows that changed can be told apart in the data, by an optional
   column where nothing already there does it. The publisher keeps the earlier
   parts until every dataset made from the same quantity is mended too.
-  The first is `log_area` in `catchment/fwa/v1/segment_traits`.
+  The first is `log_area` in `catchment/fwa/v1/segment_traits`; the second, below,
+  is the water balance's flow in the segment discharge tables.
 - The Hive keys in the published path (`scenario`, `forcing`, `source`) are
   described, not declared: they are not columns in the files, and
   `crt_schema_conform()` is applied to a file's frame before it is written.
@@ -70,7 +71,33 @@ mapping to the bucket and the database written down per dataset.
 - `crt_files(source = "nge")` now mixes table names (`track_sessions`) and
   dataset IDs. Both obey the path rule.
 
+## Correction, 2026-12-26: the balance's flow on a segment measured further down its river
+
+`segment_monthly` and `segment_daily` read a segment's upstream area at the
+outlet of the polygon the lookup gives it. On the segments
+`20261203_catchment_traits_fwa.md` describes, that outlet is further down the
+river. There `wet_balance`'s `q_m3s` now stands on the main-flow tree's area at
+the segment, and the new optional column `area_source`, directly after
+`coverage`, reads `mainflow_tree` on those rows and `polygon` on every other.
+
+- **Only that flow moves.** Every other value, `pick` among them, and every
+  other row stays as it was.
+- **The balance keeps the polygon's depth of runoff.** Its `runoff_mm` and
+  `coverage` are still those of everything upstream of the polygon's outlet,
+  since nothing works out the segment's own.
+- **`pcic_routed` is not adjusted yet.** fwapg shares the flow generated above
+  each of PCIC's outlets out by the same polygon areas
+  (NewGraphEnvironment/fwapg#68), so most of its flows on those segments are at
+  the polygon's outlet, as the area its depth is over is. Dividing them by the
+  segment's own area would have given a depth of neither place. Where a segment
+  holds one of PCIC's own outlets the share is the whole, and only the depth is
+  over the polygon's area. Its rows read `polygon`, and `pick` compares its
+  flow with the balance's at the polygon's outlet.
+- **`watershed_monthly` has no such column:** its rows are the polygons.
+
 ## References
 
-- NewGraphEnvironment/crate#31
+- NewGraphEnvironment/crate#31, NewGraphEnvironment/crate#98, NewGraphEnvironment/crate#100
+- NewGraphEnvironment/wet#364, NewGraphEnvironment/wet#374, NewGraphEnvironment/wet#387,
+  NewGraphEnvironment/fwapg#68
 - NewGraphEnvironment/wet#7 and wet's `research/discharge_publish.md`

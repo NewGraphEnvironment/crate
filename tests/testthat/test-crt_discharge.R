@@ -1,8 +1,9 @@
 # The nge/discharge/fwa/v1/* datasets wet publishes (crate#31).
 #
 # The registry-integrity guards already walk every schema; this file covers what
-# is specific to these: the types a published part is written with, and that
-# the Hive keys in the path are not declared as columns.
+# is specific to these: the types a published part is written with, area_source
+# beside coverage and optional in the segment tables (crate#100), and that the
+# Hive keys in the path are not declared as columns.
 
 segment <- function() {
   data.frame(
@@ -59,6 +60,22 @@ test_that("a daily segment part conforms, keyed by doy", {
   expect_type(out$pick, "logical")
   x$doy <- NULL
   expect_error(crt_schema_conform(x, "nge", "discharge/fwa/v1/segment_daily"), "doy")
+})
+
+test_that("a segment part says which area a row stands on, and one without the column conforms", {
+  for (f in c("segment_monthly", "segment_daily")) {
+    dataset <- paste0("discharge/fwa/v1/", f)
+    before <- segment()
+    if (f == "segment_daily") names(before)[names(before) == "month"] <- "doy"
+    x <- cbind(before, area_source = c("polygon", "mainflow_tree"))
+    out <- crt_schema_conform(x, "nge", dataset)
+    expect_identical(out$area_source, c("polygon", "mainflow_tree"))
+    entry <- crate:::crt_registry_entry("nge", dataset)
+    cols <- vapply(crt_schema_read(entry$schema_yaml)$canonical$cols, `[[`, character(1), "name")
+    expect_identical(match("area_source", cols), match("coverage", cols) + 1L)
+    old <- crt_schema_conform(before, "nge", dataset)
+    expect_identical(old[names(before)], out[names(before)])
+  }
 })
 
 test_that("the Hive keys are not declared as columns", {
