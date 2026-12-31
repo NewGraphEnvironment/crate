@@ -8,8 +8,12 @@
 wet publishes mean monthly and annual flow under an emissions pathway as a tree
 of its own, `discharge_scenario/fwa/v1`, registered under its dataset ID. Its
 one dataset, `segment_monthly`, has the nine columns of
-`discharge/fwa/v1/segment_monthly`, and one rule that differs: the default row
-(`pick`) is one per segment, month, scenario **and period**.
+`discharge/fwa/v1/segment_monthly`. Three rules differ:
+
+- the default row (`pick`) is one per segment, month, scenario **and period**;
+- a segment off its polygon's own line has no row, where the historical dataset
+  gives it that line's flow;
+- `area_source` is required, since no part was written before it.
 
 `discharge/fwa/v1` holds the historical scenario alone.
 
@@ -20,9 +24,8 @@ twelve gridded CMIP5 runs, for four 30-year periods.
 
 ## What this departs from
 
-`20261012_dataset_id_keys.md` expected projections as more partitions of the
-same dataset, and `discharge/fwa/v1/segment_monthly` said so in its `scenario`
-key and its `period` note. No such partition was ever published, so no reader
+`discharge/fwa/v1/segment_monthly` said projections would be more partitions of
+that dataset, in its `scenario` key and its `period` note. No such partition was ever published, so no reader
 loses one. The wording is taken out, and no column of a published dataset
 changes.
 
@@ -50,10 +53,12 @@ changes.
 ## Alternatives considered
 
 - **New `scenario=` partitions of `discharge/fwa/v1/segment_monthly`:** one
-  address for past and future, at the cost of the two points above.
+  address for past and future, at the cost of the shared uploads and the two
+  rules for a default row.
 - **A dataset beside it in the same tree:** the same shared uploads.
-- **A column for the change from 1981-2010:** a reader subtracts two rows, and
-  nothing stored can then disagree with the flows.
+- **A column for the change from 1981-2010:** a reader subtracts each model's
+  two rows and takes the median, and nothing stored can then disagree with the
+  flows. The ensemble's two rows subtracted are not that median.
 
 ## Consequences
 

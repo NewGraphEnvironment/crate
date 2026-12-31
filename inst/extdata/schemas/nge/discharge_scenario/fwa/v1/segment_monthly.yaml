@@ -80,7 +80,8 @@ canonical:
       required: true
       notes: >
         Share of the area upstream of the polygon's outlet that has a value,
-        0-1. The segment's own, the same in every model and in the ensemble.
+        0-1, whatever area_source says. The same in every model and in the
+        ensemble.
     - name: area_source
       type: string
       required: true
