@@ -8,11 +8,11 @@ description: >
   derive.
 
   One row per segment, month and source with a value. The path carries three
-  Hive keys that are not columns in the files: `scenario` (historical, ssp245,
-  ssp585), `forcing` (the climate data that drove the estimate: PNWNAmet, a
-  GCM as PCIC spells it, climr, ensemble) and `source` (<group>_<method>:
-  pcic_routed, wet_balance). A reader that enables Hive partitioning gets them
-  back as columns.
+  Hive keys that are not columns in the files: `scenario` (historical; flow
+  under an emissions pathway is discharge_scenario/fwa/v1/segment_monthly),
+  `forcing` (the climate data that drove the estimate: PNWNAmet, climr) and
+  `source` (<group>_<method>: pcic_routed, wet_balance). A reader that enables
+  Hive partitioning gets them back as columns.
 
   Each part file holds one FWA top-level drainage (the first field of
   fwa_watershed_code), sorted by watershed_group_code so a one-group read
@@ -89,8 +89,7 @@ canonical:
       required: true
       notes: >
         Years the mean is over, "YYYY-YYYY" (1981-2010 for both sources in
-        the historical scenario). A projection partition holds
-        several periods.
+        the historical scenario).
     - name: pick
       type: logical
       required: true
@@ -104,3 +103,4 @@ canonical:
 
 decisions:
   - decisions/nge/20261012_dataset_id_keys.md
+  - decisions/nge/20261231_discharge_scenario_fwa.md

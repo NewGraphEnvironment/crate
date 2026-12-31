@@ -78,11 +78,32 @@ test_that("a segment part says which area a row stands on, and one without the c
   }
 })
 
+test_that("a scenario part conforms, with several periods and the area it stands on", {
+  dataset <- "discharge_scenario/fwa/v1/segment_monthly"
+  x <- cbind(segment(), area_source = c("polygon", "mainflow_tree"))
+  x$coverage <- c(1, 0.98)
+  x <- rbind(x, transform(x, period = "2070-2099"))
+  out <- crt_schema_conform(x, "nge", dataset)
+  expect_type(out$linear_feature_id, "integer")
+  expect_type(out$month, "integer")
+  expect_type(out$pick, "logical")
+  expect_identical(unique(out$period), c("1981-2010", "2070-2099"))
+  # area_source is on every row from the first part, so it is required here
+  expect_error(crt_schema_conform(x[setdiff(names(x), "area_source")], "nge", dataset), "area_source")
+  # the historical dataset's columns, in its order
+  cols <- function(f) {
+    entry <- crate:::crt_registry_entry("nge", f)
+    vapply(crt_schema_read(entry$schema_yaml)$canonical$cols, `[[`, character(1), "name")
+  }
+  expect_identical(cols(dataset), cols("discharge/fwa/v1/segment_monthly"))
+  expect_identical(strsplit(crate:::crt_registry_entry("nge", dataset)$canonical_cols, ",")[[1]], cols(dataset))
+})
+
 test_that("the Hive keys are not declared as columns", {
   # They live in the path; declaring them would make every written part carry a
   # second copy that can disagree with the directory it sits in.
   for (f in c("discharge/fwa/v1/segment_monthly", "discharge/fwa/v1/watershed_monthly",
-              "discharge/fwa/v1/segment_daily")) {
+              "discharge/fwa/v1/segment_daily", "discharge_scenario/fwa/v1/segment_monthly")) {
     entry <- crate:::crt_registry_entry("nge", f)
     cols <- vapply(crt_schema_read(entry$schema_yaml)$canonical$cols, `[[`, character(1), "name")
     expect_length(intersect(cols, c("scenario", "forcing", "source")), 0L)

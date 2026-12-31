@@ -1,0 +1,111 @@
+file: discharge_scenario/fwa/v1/segment_monthly
+description: >
+  Mean monthly and annual stream discharge per BC Freshwater Atlas (FWA) stream
+  segment under an emissions pathway, published by wet
+  (NewGraphEnvironment/wet#398) as Hive-partitioned parquet at
+  s3://fresh-bc/discharge_scenario/fwa/v1/segment_monthly/. The file_name is
+  the dataset ID, <variable>/<network>/<version>/<unit>_<timebase>, from which
+  the S3 prefix and the Postgres table
+  (discharge_scenario.fwa_v1_segment_monthly) also derive. Flow for the past
+  alone is discharge/fwa/v1/segment_monthly.
+
+  One row per segment, month, period, scenario, forcing and source with a
+  value. The path carries three Hive keys that are not columns in the files:
+  `scenario` (the pathway: rcp45 and rcp85 for CMIP5 runs, ssp245 and ssp585
+  for CMIP6 ones), `forcing` (a climate model as PCIC spells it, or
+  `ensemble`, the median of the scenario's models) and `source`
+  (<group>_<method>: pcic_gridded, the Pacific Climate Impacts Consortium's
+  gridded runoff and baseflow accumulated down the FWA by wet). A reader that
+  enables Hive partitioning gets them back as columns.
+
+  Each part file holds one FWA top-level drainage (the first field of
+  fwa_watershed_code) and every period of its scenario and forcing, sorted by
+  watershed_group_code so a one-group read prunes on row-group statistics. A
+  read that names no period gets several rows a segment and month.
+
+  A segment's values come through the fundamental watershed polygon
+  whse_basemapping.fwa_streams_watersheds_lut gives it. A segment off that
+  polygon's own line (side channels and connectors) has no row. Where the
+  segment is on the line and the polygon is coded further down the river, q_m3s
+  is the polygon's depth of runoff over the segment's own upstream area, taken
+  from whse_basemapping.fwa_stream_networks_mainflow_tree, and `area_source`
+  says so.
+
+  Limits of the pcic_gridded rows. The CMIP5 runs have no glacier model, so
+  change at glacier-fed sites lacks glacier retreat. A change is taken within
+  one forcing, a period less the same scenario and forcing's own 1981-2010,
+  never the other pathway's and never a historical run's; the ensemble's two
+  medians subtracted are not the median of the models' changes. The runs'
+  1981-2010 flow was scored, and nothing scores a change. Each pathway holds
+  six models with one run each, whose range is not a probability. The rows
+  cover the segments whose polygon is in the Fraser's basin, and how they meet
+  the flow of neighbouring basins on the coast and the Columbia has not been
+  checked.
+
+
+canonical:
+  shape: long
+  cols:
+    - name: linear_feature_id
+      type: integer
+      required: true
+      notes: FWA stream segment (key, with month, period and the Hive keys).
+    - name: watershed_group_code
+      type: string
+      required: true
+      notes: The segment's FWA watershed group, four letters (e.g. SALR).
+    - name: month
+      type: integer
+      required: true
+      notes: Calendar month 1-12, or 0 for the annual value (key).
+    - name: runoff_mm
+      type: double
+      required: true
+      notes: >
+        Runoff depth in the month (or year), mm: the mean over the part of the
+        area upstream of the polygon's outlet that has a value, whatever
+        area_source says. On an ensemble row it is the median of the models'
+        depths in that month, or of their years, each taken apart, so its
+        twelve months need not add up to its year.
+    - name: q_m3s
+      type: double
+      required: true
+      notes: >
+        Mean discharge in the month (or year), m3/s: runoff_mm over the whole
+        of the upstream area area_source names, so any part with no value is
+        taken to yield like the rest. On an ensemble row, the median of the
+        models' flows.
+    - name: coverage
+      type: double
+      required: true
+      notes: >
+        Share of the area upstream of the polygon's outlet that has a value,
+        0-1. The segment's own, the same in every model and in the ensemble.
+    - name: area_source
+      type: string
+      required: true
+      notes: >
+        The upstream area q_m3s is worked out over. polygon: accumulated over
+        the fundamental watershed polygons to the outlet of the polygon
+        fwa_streams_watersheds_lut gives the segment. mainflow_tree:
+        upstream_area_ha of whse_basemapping.fwa_stream_networks_mainflow_tree
+        at the segment, where the segment is on its polygon's own line and the
+        polygon's local code sorts below its own.
+    - name: period
+      type: string
+      required: true
+      notes: >
+        Years the mean is over, "YYYY-YYYY", both ends counted (key):
+        1981-2010, 2011-2040, 2041-2070 or 2070-2099, each 30 years. The year
+        2070 is in both of the last two.
+    - name: pick
+      type: logical
+      required: true
+      notes: >
+        TRUE on the default row, the ensemble's; exactly one row per segment,
+        month, scenario and period is TRUE. In discharge/fwa/v1/segment_monthly
+        the default is one per segment, month and scenario.
+
+decisions:
+  - decisions/nge/20261231_discharge_scenario_fwa.md
+  - decisions/nge/20261012_dataset_id_keys.md

@@ -23,7 +23,8 @@ table (`discharge.fwa_v1_segment_monthly`). One identifier, one rule, no lookup.
 wet#7 publishes discharge, and the design settled on 2026-10-12 expects more
 datasets of the same shape: CMIP6 projections, water temperature and oxygen
 saturation from PCIC's hydromosaic, other groups' estimates (Poisson
-Consulting), possibly a national network (CHN). Each needs its column contract
+Consulting), possibly a national network (CHN). (Projections came as a tree of
+their own instead: `20261231_discharge_scenario_fwa.md`.) Each needs its column contract
 somewhere, and a flat name such as `discharge_fwa_segment` would have needed a
 mapping to the bucket and the database written down per dataset.
 
