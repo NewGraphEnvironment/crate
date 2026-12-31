@@ -11,8 +11,8 @@ one dataset, `segment_monthly`, has the nine columns of
 `discharge/fwa/v1/segment_monthly`. Three rules differ:
 
 - the default row (`pick`) is one per segment, month, scenario **and period**;
-- a segment off its polygon's own line has no row, where the historical dataset
-  gives it that line's flow;
+- a segment off its polygon's own line has no row; the historical dataset has
+  rows there;
 - `area_source` is required, since no part was written before it.
 
 `discharge/fwa/v1` holds the historical scenario alone.
