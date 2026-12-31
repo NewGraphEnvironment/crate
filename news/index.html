@@ -33,6 +33,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="crate-development-version">crate (development version)<a class="anchor" aria-label="anchor" href="#crate-development-version"></a></h2>
+<ul><li>A <code>schema_only</code> entry for the flow per stream segment wet publishes under an emissions pathway (NewGraphEnvironment/wet#398): <code>nge/discharge_scenario/fwa/v1/segment_monthly</code>, with the columns of <code>nge/discharge/fwa/v1/segment_monthly</code> and one default row per segment, month, scenario and period. The historical dataset’s wording no longer says scenario rows will join it; none was published there, and no column changes. Why it is a tree of its own is in <code>decisions/nge/20261231_discharge_scenario_fwa.md</code> (<a href="https://github.com/NewGraphEnvironment/crate/issues/104" class="external-link">#104</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.28.0" id="crate-0280-2026-12-26">crate 0.28.0 (2026-12-26)<a class="anchor" aria-label="anchor" href="#crate-0280-2026-12-26"></a></h2>
 <ul><li>
 <code>nge/discharge/fwa/v1/segment_monthly</code> and <code>nge/discharge/fwa/v1/segment_daily</code> gain an optional <code>area_source</code> column, directly after <code>coverage</code>: the upstream area behind the water balance’s <code>q_m3s</code> and routed PCIC’s <code>runoff_mm</code>. It reads <code>polygon</code> for the area at the outlet of the segment’s polygon, and <code>mainflow_tree</code> on the water balance’s rows where the segment is on that polygon’s own line and the polygon is coded further down the river: there the flow is the polygon’s depth of runoff over the main-flow tree’s area at the segment. Routed PCIC’s rows read <code>polygon</code> throughout. The column is added to v1, so a part written before it still conforms (<a href="https://github.com/NewGraphEnvironment/crate/issues/100" class="external-link">#100</a>).</li>

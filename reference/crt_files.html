@@ -74,7 +74,7 @@ supplies the data — see <code><a href="crt_schema_conform.html">crt_schema_con
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># All registered (source, file_name) entries</span></span></span>
 <span class="r-in"><span><span class="fu">crt_files</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 21 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 22 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    source file_name                  kind  handler_fn schema_yaml canonical_cols</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> bcfp   user_habitat_classificati… file  crt_handl… schemas/bc… blue_line_key…</span>
@@ -85,9 +85,9 @@ supplies the data — see <code><a href="crt_schema_conform.html">crt_schema_con
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> nge    discharge/fwa/v1/segment_… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… linear_featur…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> nge    discharge/fwa/v1/segment_… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… linear_featur…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> nge    discharge/fwa/v1/watershe… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… watershed_fea…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> nge    air_temperature/fwa/v1/se… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… linear_featur…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> nge    air_temperature/fwa/v1/ce… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… cell_id,date,…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> nge    discharge_scenario/fwa/v1… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… linear_featur…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> nge    air_temperature/fwa/v1/se… sche… <span style="color: #BB0000;">NA</span>         schemas/ng… linear_featur…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 12 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Filter to bcfp-sourced entries</span></span></span>
 <span class="r-in"><span><span class="fu">crt_files</span><span class="op">(</span>source <span class="op">=</span> <span class="st">"bcfp"</span><span class="op">)</span></span></span>
