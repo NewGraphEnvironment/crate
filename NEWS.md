@@ -1,4 +1,4 @@
-# crate (development version)
+# crate 0.29.0 (2026-12-31)
 
 - A `schema_only` entry for the flow per stream segment wet publishes under an emissions pathway (NewGraphEnvironment/wet#398): `nge/discharge_scenario/fwa/v1/segment_monthly`, with the columns of `nge/discharge/fwa/v1/segment_monthly` and one default row per segment, month, scenario and period. The historical dataset's wording no longer says scenario rows will join it; none was published there, and no column changes. Why it is a tree of its own is in `decisions/nge/20261231_discharge_scenario_fwa.md` ([#104](https://github.com/NewGraphEnvironment/crate/issues/104)).
 
