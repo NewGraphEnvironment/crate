@@ -1,6 +1,6 @@
 # Changelog
 
-## crate (development version)
+## crate 0.29.0 (2026-12-31)
 
 - A `schema_only` entry for the flow per stream segment wet publishes
   under an emissions pathway (NewGraphEnvironment/wet#398):
