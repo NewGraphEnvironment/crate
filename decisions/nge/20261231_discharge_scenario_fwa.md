@@ -8,8 +8,10 @@
 wet publishes mean monthly and annual flow under an emissions pathway as a tree
 of its own, `discharge_scenario/fwa/v1`, registered under its dataset ID. Its
 one dataset, `segment_monthly`, has the nine columns of
-`discharge/fwa/v1/segment_monthly`. Three rules differ:
+`discharge/fwa/v1/segment_monthly`. What differs:
 
+- a row's key gains `period`, so a join on segment and month alone returns a row
+  for each period;
 - the default row (`pick`) is one per segment, month, scenario **and period**;
 - a segment off its polygon's own line has no row; the historical dataset has
   rows there;

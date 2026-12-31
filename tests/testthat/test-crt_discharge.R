@@ -1,8 +1,10 @@
-# The nge/discharge/fwa/v1/* datasets wet publishes (crate#31).
+# The nge/discharge/fwa/v1/* datasets wet publishes (crate#31), and
+# nge/discharge_scenario/fwa/v1/segment_monthly (crate#104).
 #
 # The registry-integrity guards already walk every schema; this file covers what
 # is specific to these: the types a published part is written with, area_source
-# beside coverage and optional in the segment tables (crate#100), and that the
+# beside coverage, optional in the discharge/fwa/v1 segment tables (crate#100) and
+# required in the scenario one, and that the
 # Hive keys in the path are not declared as columns.
 
 segment <- function() {

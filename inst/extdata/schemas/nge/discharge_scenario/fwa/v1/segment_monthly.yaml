@@ -11,8 +11,8 @@ description: >
 
   One row per segment, month, period, scenario, forcing and source with a
   value. The path carries three Hive keys that are not columns in the files:
-  `scenario` (the pathway: rcp45 and rcp85 for CMIP5 runs, ssp245 and ssp585
-  for CMIP6 ones), `forcing` (a climate model as PCIC spells it, or
+  `scenario` (the pathway: rcp45 and rcp85, of CMIP5 runs; later ssp245 and
+  ssp585, of CMIP6 ones), `forcing` (a climate model as PCIC spells it, or
   `ensemble`, the median of the scenario's models) and `source`
   (<group>_<method>: pcic_gridded, the Pacific Climate Impacts Consortium's
   gridded runoff and baseflow accumulated down the FWA by wet). A reader that
@@ -36,11 +36,11 @@ description: >
   one forcing, a period less the same scenario and forcing's own 1981-2010,
   never the other pathway's and never a historical run's; the ensemble's two
   medians subtracted are not the median of the models' changes. The runs'
-  1981-2010 flow was scored, and nothing scores a change. Each pathway holds
-  six models with one run each, whose range is not a probability. The rows
+  1981-2010 flow was scored, and nothing scores a change. rcp45 and rcp85 each
+  hold six models with one run each, whose range is not a probability. The rows
   cover the segments whose polygon is in the Fraser's basin, and how they meet
-  the flow of neighbouring basins on the coast and the Columbia has not been
-  checked.
+  the flow of the basins around it (the coast, the Columbia and the Peace) has
+  not been checked.
 
 
 canonical:
